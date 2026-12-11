@@ -10,11 +10,11 @@ import { foldArabicDigits, getCharacters } from './characters';
 export const PATTERN_LABELS: Readonly<Record<string, string>> = {
   'common': 'كلمة شائعة',
   'common-base': 'كلمة شائعة مع إضافات',
-  'sequential': 'تسلسل المحارف',
-  'sequential-minor': 'تسلسل المحارف',
-  'repeated': 'محارف متكررة',
-  'repeated-minor': 'محارف متكررة',
-  'repeated-excessive': 'تكرار محارف كثيرة',
+  'sequential': 'تسلسل الأحرف',
+  'sequential-minor': 'تسلسل الأحرف',
+  'repeated': 'أحرف متكررة',
+  'repeated-minor': 'أحرف متكررة',
+  'repeated-excessive': 'تكرار أحرف كثيرة',
   'keyboard': 'نمط لوحة المفاتيح',
   'keyboard-partial': 'جزء من نمط لوحة المفاتيح',
   'year-recent': 'سنة قريبة',
@@ -100,7 +100,7 @@ export function checkSequentialChars(password: string): PatternMatch | null {
   } else if (sequentialCount >= 2) {
     return {
       type: 'sequential-minor',
-      description: "تحتوي على محارف متتالية.",
+      description: "تحتوي على أحرف متتالية.",
       penalty: 3,
     };
   }
@@ -132,19 +132,19 @@ export function checkRepeatedChars(password: string): PatternMatch | null {
   if (maxRepeat >= 5) {
     return {
       type: 'repeated',
-      description: "تكرار محارف كثيرة يزيد طول الكلمة ويسهل توقعها.",
+      description: "تكرار أحرف كثيرة يزيد طول الكلمة ويسهل توقعها.",
       penalty: 30, // Severe - clearly padding
     };
   } else if (maxRepeat >= 4) {
     return {
       type: 'repeated',
-      description: "تكرار المحارف لا يضيف قوة تُذكر.",
+      description: "تكرار الأحرف لا يضيف قوة تُذكر.",
       penalty: 20,
     };
   } else if (maxRepeat >= 3) {
     return {
       type: 'repeated-minor',
-      description: "تحتوي على محارف متكررة.",
+      description: "تحتوي على أحرف متكررة.",
       penalty: 10,
     };
   }
@@ -153,7 +153,7 @@ export function checkRepeatedChars(password: string): PatternMatch | null {
   if (totalRepeats > characters.length * 0.3) {
     return {
       type: 'repeated-excessive',
-      description: "تتكرر محارف كثيرة فيها.",
+      description: "تتكرر أحرف كثيرة فيها.",
       penalty: 15,
     };
   }

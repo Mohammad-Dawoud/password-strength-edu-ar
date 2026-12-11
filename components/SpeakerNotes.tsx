@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { SPEAKER_NOTES } from '@/utils/constants';
 
 interface SpeakerNotesProps {
-  highContrast: boolean;
   presenterMode: boolean;
 }
 
@@ -12,7 +11,6 @@ interface SpeakerNotesProps {
  * Collapsible speaker notes panel for presenters.
  */
 export default function SpeakerNotes({
-  highContrast,
   presenterMode,
 }: SpeakerNotesProps) {
   const [activeSection, setActiveSection] = useState<string | null>('intro');
@@ -24,24 +22,18 @@ export default function SpeakerNotes({
     { id: 'tips', label: 'نصائح ختامية', content: SPEAKER_NOTES.tips },
   ];
 
-  const textClasses = highContrast ? 'text-white' : 'text-gray-900';
-  const mutedClasses = highContrast ? 'text-gray-300' : 'text-gray-600';
+  const textClasses = 'text-gray-900';
+  const mutedClasses = 'text-gray-600';
 
   return (
     <div
-      className={`mb-6 rounded-lg overflow-hidden ${
-        highContrast
-          ? 'bg-gray-900 border-2 border-yellow-500'
-          : 'lab-challenge-card'
-      }`}
+      className={`mb-6 rounded-lg overflow-hidden lab-challenge-card`}
       id="speaker-notes"
       role="complementary"
       aria-label="ملاحظات مقدّم العرض"
     >
       <div
-        className={`p-3 ${
-          highContrast ? 'bg-yellow-900/50' : 'lab-surface'
-        }`}
+        className={`p-3 lab-surface`}
       >
         <h3
           className={`font-semibold ${textClasses} ${
@@ -64,12 +56,8 @@ export default function SpeakerNotes({
               presenterMode ? 'text-presenter-sm' : 'text-sm'
             } ${
               activeSection === section.id
-                ? highContrast
-                  ? 'bg-yellow-800 text-yellow-100 font-medium'
-                  : 'lab-surface font-medium'
-                : highContrast
-                  ? 'text-yellow-200 hover:bg-yellow-900/50'
-                  : 'text-yellow-800 hover:lab-surface'
+                ? 'lab-surface font-medium'
+                : 'text-yellow-800 hover:lab-surface'
             }`}
             aria-expanded={activeSection === section.id}
             aria-controls={`notes-${section.id}`}

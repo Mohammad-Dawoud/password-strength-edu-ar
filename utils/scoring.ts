@@ -198,7 +198,7 @@ function generateSuggestions(
     if (pattern.type === 'common') {
       suggestions.push("تظهر هذه الكلمة في قوائم كلمات المرور الشائعة المستخدمة في هجوم القاموس.");
     } else if (pattern.type === 'common-base') {
-      suggestions.push("إضافة بضعة محارف إلى كلمة شائعة لا تجعلها صعبة التخمين.");
+      suggestions.push("إضافة بضعة أحرف إلى كلمة شائعة لا تجعلها صعبة التخمين.");
     } else if (pattern.type === 'dictionary-name') {
       suggestions.push('تجنّب الأسماء والمعلومات التي يعرفها الآخرون عنك.');
     } else if (pattern.type.startsWith('dictionary-')) {
@@ -225,17 +225,17 @@ function generateSuggestions(
     if (pattern.type === 'repeated' || pattern.type === 'repeated-excessive') {
       suggestions.push("يزيد التكرار الطول من دون أن يصعّب التخمين كثيرًا.");
     } else if (pattern.type === 'repeated-minor') {
-      suggestions.push("ظهرت محارف متكررة. جرّب تنويعها.");
+      suggestions.push("ظهرت أحرف متكررة. جرّب تنويعها.");
     }
   }
 
   // Priority 3: Length (most important positive factor) - CyLab style messages
   if (analysis.length < 8) {
-    suggestions.push(`جرّب أكثر من ${analysis.length} محارف. يمكنك البدء بعبارة مرور.`);
+    suggestions.push(`جرّب زيادة عدد الأحرف عن ${analysis.length}. يمكنك البدء بعبارة مرور.`);
   } else if (analysis.length < 12) {
-    suggestions.push("جرّب 12 محرفًا أو أكثر. الطول مهم لقوة كلمة المرور.");
+    suggestions.push("جرّب 12 حرفًا أو أكثر. الطول مهم لقوة كلمة المرور.");
   } else if (analysis.length < 16) {
-    suggestions.push("جرّب 16 محرفًا أو أكثر للحسابات المهمة.");
+    suggestions.push("جرّب 16 حرفًا أو أكثر للحسابات المهمة.");
   }
 
   // Priority 4: Other patterns

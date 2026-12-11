@@ -13,7 +13,6 @@ import { PATTERN_LABELS } from '@/utils/patterns';
 
 interface PasswordMeterCompactProps {
   presenterMode: boolean;
-  highContrast: boolean;
 }
 
 /**
@@ -22,7 +21,6 @@ interface PasswordMeterCompactProps {
  */
 export default function PasswordMeterCompact({
   presenterMode,
-  highContrast,
 }: PasswordMeterCompactProps) {
   const [password, setPassword] = useState('');
   const [showPassphraseMode, setShowPassphraseMode] = useState(false);
@@ -55,7 +53,6 @@ export default function PasswordMeterCompact({
         password={password}
         setPassword={setPassword}
         presenterMode={presenterMode}
-        highContrast={highContrast}
         onOpenPassphrase={() => setShowPassphraseMode(true)}
       >
         <StrengthBar result={strengthResult} />
@@ -118,7 +115,7 @@ export default function PasswordMeterCompact({
       )}
 
       <div className="lab-meter-meta">
-        <p><strong>{characterAnalysis.length}</strong> محارف</p>
+        <p>عدد الأحرف <strong>{characterAnalysis.length}</strong></p>
         {hasPasswordEntered && <p role="status">لم يُجرَ فحص تسريب كلمات المرور في نسخة المعرض.</p>}
       </div>
 
@@ -127,13 +124,11 @@ export default function PasswordMeterCompact({
         isOpen={showChecklist}
         onClose={() => setShowChecklist(false)}
         title="معايير قوة كلمة المرور"
-        highContrast={highContrast}
         presenterMode={presenterMode}
       >
         <Checklist
           result={strengthResult}
           presenterMode={presenterMode}
-          highContrast={highContrast}
         />
       </Modal>
 
@@ -142,13 +137,11 @@ export default function PasswordMeterCompact({
         isOpen={showTips}
         onClose={() => setShowTips(false)}
         title="نصائح لتحسين كلمة المرور"
-        highContrast={highContrast}
         presenterMode={presenterMode}
       >
         <Tips
           result={strengthResult}
           presenterMode={presenterMode}
-          highContrast={highContrast}
           onUseSuggestion={(suggestion) => {
             setPassword(suggestion);
             setShowTips(false);
@@ -161,24 +154,15 @@ export default function PasswordMeterCompact({
         isOpen={showPatterns}
         onClose={() => setShowPatterns(false)}
         title={`أنماط كلمات المرور (${patterns.length})`}
-        highContrast={highContrast}
         presenterMode={presenterMode}
       >
         <div className="space-y-4">
           {patterns.length === 0 ? (
-            <div className={`p-4 rounded-lg ${
-              highContrast
-                ? 'bg-green-900/30 border border-green-600'
-                : 'bg-green-50 border border-green-200'
-            }`}>
-              <p className={`font-medium ${
-                highContrast ? 'text-green-400' : 'text-green-700'
-              } ${presenterMode ? 'text-presenter-sm' : 'text-base'}`}>
+            <div className={`p-4 rounded-lg bg-green-50 border border-green-200`}>
+              <p className={`font-medium text-green-700 ${presenterMode ? 'text-presenter-sm' : 'text-base'}`}>
                 لم تظهر أنماط شائعة في هذا الفحص.
               </p>
-              <p className={`mt-2 ${
-                highContrast ? 'text-gray-300' : 'text-gray-600'
-              } ${presenterMode ? 'text-sm' : 'text-xs'}`}>
+              <p className={`mt-2 text-gray-600 ${presenterMode ? 'text-sm' : 'text-xs'}`}>
                 {hasPasswordEntered 
                   ? 'يفحص المقياس مجموعة محدودة من الأنماط المتوقعة.'
                   : 'أدخل كلمة مرور تجريبية أولًا لعرض الأنماط.'}
@@ -188,37 +172,23 @@ export default function PasswordMeterCompact({
             patterns.map((pattern, index) => (
               <div
                 key={index}
-                className={`p-4 rounded-lg ${
-                  highContrast
-                    ? 'bg-red-900/30 border border-red-600'
-                    : 'bg-red-50 border border-red-200'
-                }`}
+                className={`p-4 rounded-lg bg-red-50 border border-red-200`}
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className={`font-medium ${
-                      highContrast ? 'text-red-400' : 'text-red-700'
-                    } ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
+                    <p className={`font-medium text-red-700 ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
                       {PATTERN_LABELS[pattern.type] ?? 'نمط شائع'}
                     </p>
-                    <p className={`mt-1 ${
-                      highContrast ? 'text-gray-300' : 'text-gray-600'
-                    } ${presenterMode ? 'text-sm' : 'text-xs'}`}>
+                    <p className={`mt-1 text-gray-600 ${presenterMode ? 'text-sm' : 'text-xs'}`}>
                       {pattern.description}
                     </p>
                   </div>
-                  <span className={`px-2 py-1 rounded text-xs font-mono ${
-                    highContrast
-                      ? 'bg-red-900 text-red-300'
-                      : 'bg-red-100 text-red-600'
-                  }`}>
+                  <span className={`px-2 py-1 rounded text-xs font-mono bg-red-100 text-red-600`}>
                     خصم {pattern.penalty} نقاط
                   </span>
                 </div>
                 {pattern.matched && (
-                  <p className={`mt-2 font-mono text-xs ${
-                    highContrast ? 'text-gray-400' : 'text-gray-500'
-                  }`}>
+                  <p className={`mt-2 font-mono text-xs text-gray-500`}>
                     المقطع المكتشف <bdi dir="auto">{pattern.matched}</bdi>
                   </p>
                 )}
@@ -233,7 +203,6 @@ export default function PasswordMeterCompact({
         isOpen={showPassphraseMode}
         onClose={() => setShowPassphraseMode(false)}
         title="مولّد عبارات المرور"
-        highContrast={highContrast}
         presenterMode={presenterMode}
       >
         <PassphraseMode
@@ -242,7 +211,6 @@ export default function PasswordMeterCompact({
             setShowPassphraseMode(false);
           }}
           presenterMode={presenterMode}
-          highContrast={highContrast}
         />
       </Modal>
     </div>

@@ -6,7 +6,7 @@ import { characterSets, guessRates, simulateGuessing, formatPossibilities, forma
 const presets = [
   { label: 'رمز رقمي قصير', length: 4, size: 10, rate: 100 },
   { label: 'حروف عربية عشوائية', length: 8, size: 28, rate: 1000 },
-  { label: 'محارف عشوائية أكثر', length: 16, size: 62, rate: 1000 },
+  { label: 'أحرف عشوائية أكثر', length: 16, size: 62, rate: 1000 },
 ] as const;
 const chartLengths = [1, 8, 16, 24, 32];
 const formatNumber = new Intl.NumberFormat('en-US');
@@ -26,7 +26,7 @@ export default function GuessingSimulation() {
     <section className="simulation" aria-labelledby="simulation-heading">
       <header>
         <h2 id="simulation-heading" className="text-2xl font-extrabold">محاكاة التخمين</h2>
-        <p className="lab-muted">جرّب كيف يغيّر طول كلمة المرور وحجم مجموعة المحارف عدد الاحتمالات.</p>
+        <p className="lab-muted">جرّب كيف يغيّر طول كلمة المرور وحجم مجموعة الأحرف عدد الاحتمالات.</p>
       </header>
       <div className="lab-tools" aria-label="تجارب جاهزة" role="group">
         {presets.map((preset) => (
@@ -44,7 +44,7 @@ export default function GuessingSimulation() {
             onChange={(event) => setLength(Number(event.target.value))} />
         </label>
         <label className="simulation-control">
-          <span>مجموعة المحارف المحتملة</span>
+          <span>مجموعة الأحرف المحتملة</span>
           <select className="lab-button" value={size} onChange={(event) => setSize(Number(event.target.value))}>
             {characterSets.map((set) => <option key={set.size} value={set.size}>{set.label} ({set.size})</option>)}
           </select>
@@ -57,20 +57,20 @@ export default function GuessingSimulation() {
         </label>
       </div>
       <p className="lab-muted text-sm">
-        المجموعات افتراضية ومبسّطة، وتشمل 94 محرفًا مطبوعًا من ASCII دون المسافة في الخيار الأوسع.
-        لا تشمل جميع محارف Unicode. السرعات افتراضية للتعلّم.
+        يُقصد بالأحرف هنا الحروف والأرقام والرموز بحسب المجموعة المختارة. أوسع مجموعة تضم 94 عنصرًا مطبوعًا من ASCII دون المسافة.
+        المجموعات مبسّطة ولا تغطّي كل عناصر Unicode. السرعات افتراضية للتعلّم.
       </p>
       <div className="simulation-formula lab-surface">
         <p>معادلة عدد الاحتمالات <bdi dir="ltr">N = C<sup>L</sup></bdi></p>
         <p className="lab-muted text-sm">
-          <bdi>N</bdi> عدد الاحتمالات، و<bdi>C</bdi> عدد المحارف المحتملة، و<bdi>L</bdi> طول كلمة المرور.
+          <bdi>N</bdi> عدد الاحتمالات، و<bdi>C</bdi> عدد الأحرف المحتملة، و<bdi>L</bdi> طول كلمة المرور.
         </p>
         <p className="font-bold" aria-live="polite">
           <bdi dir="ltr">{size}<sup>{length}</sup> = {formatPossibilities(possibilities)}</bdi>
         </p>
       </div>
       <dl className="simulation-results lab-surface" aria-live="polite">
-        <div><dt>محارف المجموعة</dt><dd>{size}</dd></div>
+        <div><dt>أحرف المجموعة</dt><dd>{size}</dd></div>
         <div><dt>إجمالي الاحتمالات</dt><dd><bdi dir="ltr">{formatPossibilities(possibilities)}</bdi></dd></div>
         <div><dt>متوسط الزمن النظري</dt><dd><bdi dir="ltr">{avgTime.value}</bdi> {avgTime.label}</dd></div>
         <div><dt>زمن تجربة جميع الاحتمالات</dt><dd><bdi dir="ltr">{maxTime.value}</bdi> {maxTime.label}</dd></div>
@@ -98,9 +98,9 @@ export default function GuessingSimulation() {
         </div>
       </figure>
       <div className="simulation-explanation">
-        <p>كل موضع إضافي يضرب عدد الاحتمالات في <strong>{size}</strong>. اختيار المحارف عشوائيًا يجعل الأنماط المتوقعة أقل احتمالًا.</p>
+        <p>كل موضع إضافي يضرب عدد الاحتمالات في <strong>{size}</strong>. اختيار الأحرف عشوائيًا يجعل الأنماط المتوقعة أقل احتمالًا.</p>
         <p>يظهر الخط مستقيمًا لأن المقياس اللوغاريتمي يمثّل الضرب المتكرر بخطوات متساوية، بينما يزداد عدد الاحتمالات بصورة أسية.</p>
-        <p>تفترض المحاكاة اختيارًا عشوائيًا مستقلًا لكل محرف وتجربة الاحتمالات دون تكرار. قد تُخمّن كلمة طويلة متوقعة أو مبنية على كلمات شائعة أسرع بكثير من هذه النتائج النظرية.</p>
+        <p>تفترض المحاكاة اختيارًا عشوائيًا مستقلًا لكل حرف وتجربة الاحتمالات دون تكرار. قد تُخمّن كلمة طويلة متوقعة أو مبنية على كلمات شائعة أسرع بكثير من هذه النتائج النظرية.</p>
       </div>
     </section>
   );

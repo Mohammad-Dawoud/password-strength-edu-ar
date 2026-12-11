@@ -9,7 +9,6 @@ import Icon from './Icon';
 
 interface ChallengeGameProps {
   presenterMode: boolean;
-  highContrast: boolean;
 }
 
 interface ChallengePassword {
@@ -40,15 +39,14 @@ function selectRound() {
  */
 export default function ChallengeGame({
   presenterMode,
-  highContrast,
 }: ChallengeGameProps) {
   const [revealed, setRevealed] = useState(false);
   const [session, setSession] = useState({ played: 0, correct: 0 });
   const [selectedRanks, setSelectedRanks] = useState<{ [key: number]: number }>({});
   const [roundKey, setRoundKey] = useState(0); // Used to trigger new random selection
 
-  const textClasses = highContrast ? 'text-white' : 'lab-text';
-  const mutedClasses = highContrast ? 'text-gray-300' : 'lab-muted';
+  const textClasses = 'lab-text';
+  const mutedClasses = 'lab-muted';
 
   // Randomly select 4 passwords and sort by score for ranking
   // Handle ties: passwords with same score share the same valid rank range
@@ -145,9 +143,7 @@ export default function ChallengeGame({
 
   const cardClasses = `
     p-4 rounded-lg transition-all
-    ${highContrast
-      ? 'bg-gray-800 border-2 border-gray-600'
-      : 'lab-challenge-card'}
+    lab-challenge-card
   `;
 
   const buttonClasses = (active: boolean, correct?: boolean) => `
@@ -158,12 +154,8 @@ export default function ChallengeGame({
         ? 'bg-green-500 text-white'
         : 'bg-red-500 text-white'
       : active
-        ? highContrast
-          ? 'bg-blue-500 text-white'
-          : 'lab-primary'
-        : highContrast
-          ? 'bg-gray-700 text-white hover:bg-gray-600'
-          : 'lab-surface'}
+        ? 'lab-primary'
+        : 'lab-surface'}
   `;
 
   // Find the strongest password for the takeaway message
@@ -199,9 +191,7 @@ export default function ChallengeGame({
             className={`${cardClasses} ${
               revealed
                 ? pw.tiedRanks.includes(1)
-                  ? highContrast
-                    ? 'border-green-500 bg-green-900/30'
-                    : 'lab-winning-card'
+                  ? 'lab-winning-card'
                   : ''
                 : ''
             }`}
@@ -247,11 +237,7 @@ export default function ChallengeGame({
             {/* Reveal info */}
             {revealed && (
               <div
-                className={`p-3 rounded ${
-                  highContrast
-                    ? 'bg-gray-900 border border-gray-700'
-                    : 'lab-surface'
-                }`}
+                className={`p-3 rounded lab-surface`}
               >
                 <p className={`font-medium ${textClasses} ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
                   {pw.tiedRanks.length > 1 ? (
@@ -281,9 +267,7 @@ export default function ChallengeGame({
             onClick={revealRound}
             className={`lab-with-icon px-8 py-4 rounded-lg font-bold
               ${presenterMode ? 'text-presenter-base' : 'text-lg'}
-              ${highContrast
-                ? 'bg-green-600 text-white hover:bg-green-500 border-2 border-green-400'
-                : 'lab-primary'}`}
+              lab-primary`}
           >
             <Icon name="list" /> اكشف الإجابات
           </button>
@@ -292,9 +276,7 @@ export default function ChallengeGame({
             onClick={resetGame}
             className={`lab-with-icon px-8 py-4 rounded-lg font-bold
               ${presenterMode ? 'text-presenter-base' : 'text-lg'}
-              ${highContrast
-                ? 'bg-blue-600 text-white hover:bg-blue-500 border-2 border-blue-400'
-                : 'lab-primary'}`}
+              lab-primary`}
           >
             <Icon name="trophy" /> جولة جديدة
           </button>
@@ -304,11 +286,7 @@ export default function ChallengeGame({
       {/* Key takeaway after reveal */}
       {revealed && strongestPasswords.length > 0 && (
         <div
-          className={`p-6 rounded-lg ${
-            highContrast
-              ? 'bg-gray-900 border-2 border-gray-500'
-              : 'lab-surface'
-          }`}
+          className={`p-6 rounded-lg lab-surface`}
         >
           <h3
             className={`font-bold mb-3 ${textClasses} ${

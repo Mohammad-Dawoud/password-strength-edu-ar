@@ -7,7 +7,6 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
-  highContrast: boolean;
   presenterMode: boolean;
 }
 
@@ -19,7 +18,6 @@ export default function Modal({
   onClose,
   title,
   children,
-  highContrast,
   presenterMode,
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
@@ -67,20 +65,20 @@ export default function Modal({
 
   const modalClasses = `
     relative w-full max-w-lg max-h-[90vh] sm:max-h-[80vh] overflow-auto rounded-2xl shadow-sm
-    ${highContrast ? 'bg-gray-900 border-2 border-white' : 'lab-dialog'}
+    lab-dialog
     ${presenterMode ? 'p-6' : 'p-4 sm:p-5'}
   `;
 
   const titleClasses = `
     font-bold mb-4 pe-8
-    ${highContrast ? 'text-white' : 'text-gray-900'}
+    text-gray-900
     ${presenterMode ? 'text-presenter-lg' : 'text-xl'}
   `;
 
   const closeButtonClasses = `
     absolute top-4 end-4 w-8 h-8 rounded-full flex items-center justify-center
     transition-colors
-    ${highContrast ? 'bg-gray-700 text-white hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}
+    bg-gray-100 text-gray-600 hover:bg-gray-200
     ${presenterMode ? 'text-lg' : 'text-base'}
   `;
 

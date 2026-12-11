@@ -1,4 +1,5 @@
 import './globals.css'
+import './hacker.css'
 
 export const metadata = {
   title: 'مختبر كلمات المرور',

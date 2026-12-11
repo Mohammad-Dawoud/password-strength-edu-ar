@@ -5,8 +5,8 @@ import Icon from './Icon';
 interface PresenterModeProps {
   presenterMode: boolean;
   setPresenterMode: (value: boolean) => void;
-  highContrast: boolean;
-  setHighContrast: (value: boolean) => void;
+  hackerMode: boolean;
+  setHackerMode: (value: boolean) => void;
   isFullscreen: boolean;
   toggleFullscreen: () => void;
   showNotes: boolean;
@@ -15,13 +15,13 @@ interface PresenterModeProps {
 
 /**
  * Presenter mode controls for workshop settings.
- * Provides toggles for big typography, high contrast, and fullscreen.
+ * Provides toggles for big typography, appearance, and fullscreen.
  */
 export default function PresenterMode({
   presenterMode,
   setPresenterMode,
-  highContrast,
-  setHighContrast,
+  hackerMode,
+  setHackerMode,
   isFullscreen,
   toggleFullscreen,
   showNotes,
@@ -39,14 +39,13 @@ export default function PresenterMode({
         <Icon name="text" /> تكبير النص
       </button>
 
-      {/* High Contrast Toggle */}
       <button
-        onClick={() => setHighContrast(!highContrast)}
+        onClick={() => setHackerMode(!hackerMode)}
         className="lab-tool lab-with-icon"
-        aria-pressed={highContrast}
-        aria-label={highContrast ? 'إيقاف التباين العالي' : 'تشغيل التباين العالي'}
+        aria-pressed={hackerMode}
+        title={hackerMode ? 'المظهر الداكن مفعّل' : 'المظهر الفاتح مفعّل'}
       >
-        <Icon name="contrast" /> تباين عالٍ
+        <Icon name={hackerMode ? 'sun' : 'moon'} /> تغيير المظهر
       </button>
 
       {/* Fullscreen Toggle */}

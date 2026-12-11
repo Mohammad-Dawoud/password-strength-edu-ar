@@ -1,0 +1,132 @@
+.lab.hacker-mode {
+  --color-bg: #070C09;
+  --color-card: #0D1711;
+  --color-soft: #102219;
+  --color-border: #28553A;
+  --color-accent: #00FF88;
+  --color-text: #C9F7D8;
+  --color-muted: #91BB9F;
+  --color-success: #8CF8B4;
+  --color-success-bg: #112E20;
+  --color-danger: #FF9EA9;
+  --color-danger-bg: #321D24;
+  --color-warning: #FFD099;
+  --color-warning-bg: #302419;
+  --lab-mono: 'Cascadia Mono', Consolas, Cairo, monospace;
+  color-scheme: dark;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, #0E2319 0%, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 32px, #163D262E 32px 33px),
+    repeating-linear-gradient(0deg, transparent 0 32px, #163D262E 32px 33px);
+}
+
+.matrix-background {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hacker-mode .lab-heading h1 {
+  color: var(--color-text);
+  text-shadow: 0 0 28px #00FF8852;
+}
+
+.hacker-mode .lab-privacy {
+  border-color: #743D47;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.hacker-mode :is(.lab-toolbar, .lab-panel, .lab-dialog) {
+  box-shadow: inset 0 1px #00FF881A, 0 14px 45px #0008;
+}
+
+.hacker-mode .lab-panel {
+  background-image: linear-gradient(155deg, #14412C38, transparent 36%);
+}
+
+.hacker-mode .lab-tabs { border-color: #38744D; }
+.hacker-mode .lab-tab[aria-selected="true"] {
+  background: linear-gradient(0deg, #1A3E2B, var(--color-soft));
+  color: var(--color-accent);
+  box-shadow: 0 8px 20px -12px var(--color-accent);
+}
+
+.hacker-mode :is(.lab-tool[aria-pressed="true"], .lab-tool[aria-expanded="true"], .lab-primary:hover) {
+  color: var(--color-accent);
+}
+
+.hacker-mode .matrix-toggle { font-size: 0.78rem; }
+
+.hacker-mode .lab-field {
+  caret-color: var(--color-accent);
+  background: #09130E;
+}
+
+.hacker-mode .lab-field:focus {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 16px #00FF8840;
+}
+
+.hacker-mode :is(.lab-score, .simulation-chart text, .simulation-results bdi, .simulation-formula bdi, .simulation-control output, .font-mono) {
+  font-family: var(--lab-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hacker-mode .lab-result { box-shadow: inset 0 0 22px #0005; }
+.hacker-mode .lab-track { background: #1C3327; }
+.hacker-mode .lab-fill { box-shadow: 0 0 10px currentColor; }
+.hacker-mode .lab-result[data-strength="0"] { --strength-text: var(--color-danger); }
+.hacker-mode .lab-result[data-strength="1"] { --strength-text: var(--color-warning); }
+.hacker-mode .lab-result[data-strength="2"] { --strength-text: #FFE180; }
+.hacker-mode .lab-result[data-strength="3"] { --strength-text: var(--color-success); }
+.hacker-mode .lab-result[data-strength="4"] { --strength-text: var(--color-accent); }
+.hacker-mode .lab-fill[data-level="4"] { background: var(--color-accent); }
+
+.hacker-mode .simulation-chart { background: #091510; }
+.hacker-mode .simulation-grid { stroke: #316044; }
+.hacker-mode .simulation-curve { filter: drop-shadow(0 0 4px #00FF8873); }
+
+/* Existing light-mode utility styles map to the dark palette in secondary panels. */
+.hacker-mode :is(.bg-white, .bg-gray-50) { background-color: var(--color-card); }
+.hacker-mode :is(.bg-gray-100, .bg-gray-200, .bg-gray-300, .bg-blue-50, .bg-blue-100) {
+  background-color: var(--color-soft);
+}
+.hacker-mode :is(.border-gray-200, .border-gray-300, .border-purple-300, .border-blue-200) {
+  border-color: var(--color-border);
+}
+.hacker-mode :is(.text-gray-900, .text-gray-700) { color: var(--color-text); }
+.hacker-mode :is(.text-gray-600, .text-gray-500, .text-yellow-800) { color: var(--color-muted); }
+.hacker-mode .text-blue-800 { color: var(--color-accent); }
+.hacker-mode :is(.bg-green-50, .bg-green-100, .bg-green-800) { background-color: var(--color-success-bg); }
+.hacker-mode :is(.border-green-200, .border-green-300) { border-color: #34664A; }
+.hacker-mode :is(.text-green-100, .text-green-700, .text-green-800) { color: var(--color-success); }
+.hacker-mode :is(.bg-green-500, .bg-blue-500) { background-color: #52EAA0; color: #07140D; }
+.hacker-mode :is(.bg-red-50, .bg-red-100) { background-color: var(--color-danger-bg); }
+.hacker-mode .border-red-200 { border-color: #743D47; }
+.hacker-mode :is(.text-red-600, .text-red-700) { color: var(--color-danger); }
+.hacker-mode .bg-red-500 { background-color: #FF9EA9; color: #241015; }
+.hacker-mode .bg-orange-50 { background-color: var(--color-warning-bg); }
+.hacker-mode .border-orange-200 { border-color: #76543A; }
+.hacker-mode .text-orange-800 { color: var(--color-warning); }
+.hacker-mode :is(.hover\:bg-gray-100, .hover\:bg-gray-200, .hover\:bg-green-100):hover {
+  background-color: #1B3A29;
+}
+
+.hacker-mode [role="dialog"] { background-color: #020805CF; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab, .lab-panel, .lab-toolbar { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease; }
+  .hacker-mode .matrix-background { animation: matrix-enter 280ms ease-out; }
+}
+
+@keyframes matrix-enter { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lab [class*="transition-"] { transition-duration: 0ms; }
+}

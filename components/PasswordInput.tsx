@@ -8,7 +8,6 @@ interface PasswordInputProps {
   password: string;
   setPassword: (password: string) => void;
   presenterMode: boolean;
-  highContrast: boolean;
   onOpenPassphrase?: () => void;
   children: ReactNode;
 }
@@ -21,7 +20,6 @@ export default function PasswordInput({
   password,
   setPassword,
   presenterMode,
-  highContrast,
   onOpenPassphrase,
   children,
 }: PasswordInputProps) {
@@ -96,7 +94,7 @@ export default function PasswordInput({
           {showSamples && (
             <ul
               className={`absolute z-10 w-full mt-1 rounded-lg shadow-sm border max-h-64 overflow-y-auto
-                ${highContrast ? 'bg-gray-900 border-white' : 'bg-white border-gray-200'}`}
+                bg-white border-gray-200`}
               role="listbox"
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {
@@ -116,9 +114,7 @@ export default function PasswordInput({
                     }}
                     className={`w-full text-start px-4 py-3 transition-colors
                       ${presenterMode ? 'text-presenter-sm' : 'text-sm'}
-                      ${highContrast
-                        ? 'hover:bg-gray-800 text-white'
-                        : 'hover:bg-gray-100 text-gray-700'}`}
+                      hover:bg-gray-100 text-gray-700`}
                     role="option"
                     aria-selected={password === sample.value}
                   >

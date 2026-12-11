@@ -9,6 +9,7 @@ import SpeakerNotes from '@/components/SpeakerNotes';
 import Modal from '@/components/Modal';
 import Icon from '@/components/Icon';
 import GuessingSimulation from '@/components/GuessingSimulation';
+import MatrixBackground from '@/components/MatrixBackground';
 import { version } from '@/package.json';
 
 const tabs = [
@@ -25,7 +26,8 @@ type LabTab = (typeof tabs)[number]['id'];
 export default function Home() {
   // Presenter mode state
   const [presenterMode, setPresenterMode] = useState(false);
-  const [highContrast, setHighContrast] = useState(false);
+  const [hackerMode, setHackerMode] = useState(false);
+  const [matrixPaused, setMatrixPaused] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
@@ -87,15 +89,16 @@ export default function Home() {
   const containerClasses = [
     'lab',
     presenterMode && 'presenter-mode',
-    highContrast && 'high-contrast',
+    hackerMode && 'hacker-mode',
     isFullscreen && 'fullscreen-mode',
   ].filter(Boolean).join(' ');
 
   return (
     <div className={containerClasses}>
+      {hackerMode && <MatrixBackground paused={matrixPaused} />}
       <div className="lab-shell">
         <header className="lab-heading">
-          <h1><Icon name="shield" /> مختبر كلمات المرور</h1>
+          <h1>مختبر كلمات المرور</h1>
           <p>اختبر قوة كلمات المرور وتعلّم كيف تجعلها أكثر أماناً</p>
         </header>
         <p className="lab-privacy" role="note" id="fictional-password-warning">
@@ -121,7 +124,7 @@ export default function Home() {
               hidden={activeTab !== 'meter'}
             >
               {activeTab === 'meter' && (
-                <PasswordMeterCompact presenterMode={presenterMode} highContrast={highContrast} />
+                <PasswordMeterCompact presenterMode={presenterMode} />
               )}
             </div>
             <div
@@ -131,7 +134,7 @@ export default function Home() {
               aria-labelledby="challenge-tab"
               hidden={activeTab !== 'challenge'}
             >
-              {challengeOpened && <ChallengeGame presenterMode={presenterMode} highContrast={highContrast} />}
+              {challengeOpened && <ChallengeGame presenterMode={presenterMode} />}
             </div>
             <div className="lab-panel" role="tabpanel" id="simulation-panel"
               aria-labelledby="simulation-tab" hidden={activeTab !== 'simulation'}>
@@ -143,8 +146,8 @@ export default function Home() {
             <PresenterMode
               presenterMode={presenterMode}
               setPresenterMode={setPresenterMode}
-              highContrast={highContrast}
-              setHighContrast={setHighContrast}
+              hackerMode={hackerMode}
+              setHackerMode={setHackerMode}
               isFullscreen={isFullscreen}
               toggleFullscreen={toggleFullscreen}
               showNotes={showNotes}
@@ -153,18 +156,25 @@ export default function Home() {
             <button type="button" className="lab-tool lab-with-icon" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
               <Icon name="info" /> حول المشروع
             </button>
+            {hackerMode && (
+              <button type="button" className="lab-tool lab-with-icon matrix-toggle"
+                aria-label="إيقاف حركة الخلفية" aria-pressed={matrixPaused}
+                onClick={() => setMatrixPaused(value => !value)}>
+                <Icon name={matrixPaused ? 'play' : 'pause'} /> {matrixPaused ? 'شغّل حركة الخلفية' : 'أوقف حركة الخلفية'}
+              </button>
+            )}
             {fullscreenError && <p role="alert" className="text-sm">يتعذّر فتح ملء الشاشة في هذا المتصفح.</p>}
           </aside>
           {showNotes && (
             <div className="lab-notes">
-              <SpeakerNotes highContrast={highContrast} presenterMode={presenterMode} />
+              <SpeakerNotes presenterMode={presenterMode} />
             </div>
           )}
         </div>
         <Modal isOpen={showAbout} onClose={() => setShowAbout(false)} title="حول المشروع"
-          presenterMode={presenterMode} highContrast={highContrast}>
+          presenterMode={presenterMode}>
           <div className="space-y-3">
-            <p>مختبر كلمات المرور أداة تفاعلية تساعد الطلاب والزوار على فهم قوة كلمات المرور، وكيف يؤثر فيها الطول وتنوّع المحارف والأنماط الشائعة.</p>
+            <p>مختبر كلمات المرور أداة تفاعلية تساعد الطلاب والزوار على فهم قوة كلمات المرور، وكيف يؤثر فيها الطول وتنوّع الأحرف والأنماط الشائعة.</p>
             <ul className="list-disc ps-5">
               <li>مقياس قوة كلمة المرور</li>
               <li>تحدي كلمات المرور</li>
@@ -189,12 +199,6 @@ export default function Home() {
                   <span>مستودع المشروع على <bdi lang="en">GitHub</bdi></span>
                 </a>
               </div>
-              <p className="lab-muted text-center text-sm">
-                النسخة العربية مشتقة من مشروع <bdi lang="en">Password Strength Meter</bdi> للمطوّر{' '}
-                <a href="https://github.com/baktistr/password-strength-demo" target="_blank" rel="noopener noreferrer" className="underline">
-                  <bdi>baktistr</bdi>
-                </a>.
-              </p>
             </div>
           </div>
         </Modal>

@@ -80,7 +80,7 @@ export const SAMPLE_PASSWORDS = [
   { label: 'قوية', value: 'Jazz&Blues#247!', category: 'strong', explanation: "الطول والتنوّع يرفعان الدرجة." },
   
   // Very Strong (80+): 20+ chars with all character types
-  { label: 'قوية جدًا', value: 'Kx7#Pm3@Qz9!Wy2&Rv5', category: 'very-strong', explanation: "محارف متنوعة دون كلمة مألوفة ظاهرة." },
+  { label: 'قوية جدًا', value: 'Kx7#Pm3@Qz9!Wy2&Rv5', category: 'very-strong', explanation: "أحرف متنوعة دون كلمة مألوفة ظاهرة." },
   // Original classroom fixtures with no connection to real accounts.
   { label: 'كلمة عربية قصيرة', value: 'نور', category: 'very-weak', explanation: "كلمة قصيرة تترك احتمالات أقل." },
   { label: 'تسلسل بالأرقام العربية', value: '١٢٣٤٥٦', category: 'very-weak', explanation: "تغيير شكل الأرقام لا يخفي التسلسل." },
@@ -330,7 +330,7 @@ export const CHALLENGE_PASSWORDS_POOL = [
   },
   {
     password: 'Max!2025',
-    explanation: "اسم قصير متبوع بمحارف شائعة يسهل توقعه.",
+    explanation: "اسم قصير متبوع بأحرف شائعة يسهل توقعه.",
   },
   {
     password: 'Bear123!',
@@ -376,7 +376,7 @@ export const CHALLENGE_PASSWORDS_POOL = [
   },
   {
     password: 'Nq5#Wr8!Yt',
-    explanation: "توزيع المحارف والرموز يقلل من الأنماط الظاهرة.",
+    explanation: "توزيع الحروف والأرقام والرموز يقلل من الأنماط الظاهرة.",
   },
   {
     password: 'RedBlue#42!',
@@ -398,7 +398,7 @@ export const CHALLENGE_PASSWORDS_POOL = [
   // === STRONG (60-79) - Good length and variety ===
   {
     password: 'Jazz&Blues#247!',
-    explanation: "الطول وتنوّع المحارف يرفعان الدرجة.",
+    explanation: "الطول وتنوّع الأحرف يرفعان الدرجة.",
   },
   {
     password: 'Coffee&Cake22',
@@ -424,7 +424,7 @@ export const CHALLENGE_PASSWORDS_POOL = [
   // === VERY STRONG (80+) - Long passphrases with variety ===
   {
     password: 'Kx7#Pm3@Qz9!Wy2&Rv5',
-    explanation: "محارف متنوعة بلا نمط واضح في المقياس.",
+    explanation: "أحرف متنوعة بلا نمط واضح في المقياس.",
   },
   {
     password: 'My3Dogs&2CatsRunFast!',
@@ -449,7 +449,7 @@ export const CHALLENGE_PASSWORDS_POOL = [
   { password: 'ليلى۲۰۲۵', explanation: 'اسم مع سنة قريبة من الأمثلة التي يسهل توقعها.' },
   { password: 'كلمةالمرور', explanation: 'عبارة مألوفة تستخدم أحيانًا اسمًا لكلمة المرور نفسها.' },
   { password: 'نافذة-بلّور-مذنب-جزيرة', explanation: 'عدة كلمات غير مترابطة تجعل العبارة أطول وأسهل في التذكر.' },
-  { password: 'مدار-Ab27!رفيف#قطار', explanation: 'يجمع المثال بين لغتين ورموز، ويستفيد من الطول وتنوّع المحارف.' },
+  { password: 'مدار-Ab27!رفيف#قطار', explanation: 'يجمع المثال بين لغتين ورموز، ويستفيد من الطول وتنوّع الأحرف.' },
 ];
 
 // Speaker notes content

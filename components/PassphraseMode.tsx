@@ -16,7 +16,6 @@ import {
 interface PassphraseModeProps {
   setPassword: (password: string) => void;
   presenterMode: boolean;
-  highContrast: boolean;
 }
 
 /**
@@ -26,30 +25,25 @@ interface PassphraseModeProps {
 export default function PassphraseMode({
   setPassword,
   presenterMode,
-  highContrast,
 }: PassphraseModeProps) {
   const [examplePassphrase, setExamplePassphrase] = useState<string>('');
-  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
+  const [language, setLanguage] = useState<'ar' | 'en'>('en');
   const [wordCount, setWordCount] = useState(4);
   const [separator, setSeparator] = useState('-');
 
-  const textClasses = highContrast ? 'text-white' : 'text-gray-900';
-  const mutedClasses = highContrast ? 'text-gray-300' : 'text-gray-600';
+  const textClasses = 'text-gray-900';
+  const mutedClasses = 'text-gray-600';
 
   const buttonClasses = `
     rounded-lg font-medium transition-all
     ${presenterMode ? 'px-6 py-3 text-presenter-sm' : 'px-4 py-2 text-sm'}
-    ${highContrast
-      ? 'bg-purple-700 text-white hover:bg-purple-600 border border-purple-400'
-      : 'lab-primary'}
+    lab-primary
   `;
 
   const selectClasses = `
     rounded-lg border-2 transition-all
     ${presenterMode ? 'p-3 text-presenter-sm' : 'p-2 text-sm'}
-    ${highContrast
-      ? 'bg-black text-white border-white'
-      : 'bg-white text-gray-900 border-gray-300'}
+    bg-white text-gray-900 border-gray-300
   `;
 
   // Generate a random passphrase
@@ -92,11 +86,7 @@ export default function PassphraseMode({
 
   return (
     <div
-      className={`p-4 rounded-lg ${
-        highContrast
-          ? 'bg-purple-900/30 border-2 border-purple-500'
-          : 'lab-surface'
-      }`}
+      className={`p-4 rounded-lg lab-surface`}
     >
       <h3
         className={`font-semibold mb-3 ${textClasses} ${
@@ -182,11 +172,7 @@ export default function PassphraseMode({
       {/* Generated passphrase display */}
       {examplePassphrase && (
         <div
-          className={`p-4 rounded-lg mb-4 ${
-            highContrast
-              ? 'bg-black border border-purple-400'
-              : 'bg-white border border-purple-300'
-          }`}
+          className={`p-4 rounded-lg mb-4 bg-white border border-purple-300`}
         >
           <p
             className={`font-mono ${textClasses} ${
@@ -196,7 +182,7 @@ export default function PassphraseMode({
             <bdi dir="auto">{examplePassphrase}</bdi>
           </p>
           <p className={`mt-2 ${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'}`}>
-            الطول {getCharacterCount(examplePassphrase)} محرفًا · درجة القوة <bdi dir="ltr">{calculateStrength(examplePassphrase).score}/100</bdi>
+            الطول {getCharacterCount(examplePassphrase)} حرفًا · درجة القوة <bdi dir="ltr">{calculateStrength(examplePassphrase).score}/100</bdi>
           </p>
           <button
             onClick={usePassphrase}
@@ -209,11 +195,7 @@ export default function PassphraseMode({
 
       {/* Warning */}
       <p
-        className={`p-3 rounded ${
-          highContrast
-            ? 'bg-yellow-900/50 text-yellow-100 border border-yellow-500'
-            : 'lab-surface'
-        } ${presenterMode ? 'text-sm' : 'text-xs'}`}
+        className={`p-3 rounded lab-surface ${presenterMode ? 'text-sm' : 'text-xs'}`}
       >
         <strong>{FICTIONAL_PASSWORD_WARNING}</strong> القوائم هنا صغيرة وللتعلّم. تعتمد القوة على حجم القائمة والاختيار العشوائي أيضًا. استخدم مدير كلمات المرور لحساباتك الحقيقية.
       </p>

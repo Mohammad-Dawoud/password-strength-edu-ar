@@ -5,7 +5,6 @@ import { type StrengthResult, getImprovedExample } from '@/utils/scoring';
 interface TipsProps {
   result: StrengthResult;
   presenterMode: boolean;
-  highContrast: boolean;
   onUseSuggestion?: (suggestion: string) => void;
 }
 
@@ -15,14 +14,13 @@ interface TipsProps {
 export default function Tips({
   result,
   presenterMode,
-  highContrast,
   onUseSuggestion,
 }: TipsProps) {
   const { suggestions } = result;
   const improvement = getImprovedExample(result);
 
-  const textClasses = highContrast ? 'text-white' : 'text-gray-900';
-  const mutedClasses = highContrast ? 'text-gray-300' : 'text-gray-600';
+  const textClasses = 'text-gray-900';
+  const mutedClasses = 'text-gray-600';
 
   const handleUseSuggestion = () => {
     if (improvement && onUseSuggestion) {
@@ -43,22 +41,14 @@ export default function Tips({
       {/* Better Choice Suggestion */}
       {improvement && (
         <div
-          className={`p-4 rounded-lg border-2 ${
-            highContrast
-              ? 'bg-green-900/50 border-green-400'
-              : 'bg-green-50 border-green-300'
-          }`}
+          className={`p-4 rounded-lg border-2 bg-green-50 border-green-300`}
         >
-          <div className={`font-semibold mb-2 ${highContrast ? 'text-green-300' : 'text-green-700'} ${presenterMode ? 'text-presenter-base' : 'text-base'}`}>
+          <div className={`font-semibold mb-2 text-green-700 ${presenterMode ? 'text-presenter-base' : 'text-base'}`}>
             مثال آخر للتجربة
           </div>
           <button
             onClick={handleUseSuggestion}
-            className={`block w-full text-start px-3 py-2 rounded font-mono cursor-pointer transition-all ${
-              highContrast
-                ? 'bg-gray-800 text-green-300 hover:bg-gray-700 hover:ring-2 hover:ring-green-400'
-                : 'bg-white text-green-800 border border-green-200 hover:bg-green-100 hover:ring-2 hover:ring-green-400'
-            } ${presenterMode ? 'text-presenter-base' : 'text-base'}`}
+            className={`block w-full text-start px-3 py-2 rounded font-mono cursor-pointer transition-all bg-white text-green-800 border border-green-200 hover:bg-green-100 hover:ring-2 hover:ring-green-400 ${presenterMode ? 'text-presenter-base' : 'text-base'}`}
             title="جرّب هذا المثال في المقياس"
           >
             <bdi dir="auto">{improvement.password}</bdi>
@@ -73,15 +63,11 @@ export default function Tips({
         {suggestions.slice(0, 5).map((suggestion, index) => (
           <li
             key={index}
-            className={`flex items-start gap-3 p-3 rounded-lg ${
-              highContrast
-                ? 'bg-gray-800 border border-gray-600'
-                : 'bg-gray-50 border border-gray-200'
-            }`}
+            className={`flex items-start gap-3 p-3 rounded-lg bg-gray-50 border border-gray-200`}
           >
             <span
               className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center font-bold
-                ${highContrast ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'}
+                bg-blue-500 text-white
                 ${presenterMode ? 'text-lg' : 'text-sm'}`}
               aria-hidden="true"
             >
@@ -100,11 +86,7 @@ export default function Tips({
 
       {/* Key recommendations box */}
       <div
-        className={`mt-6 p-4 rounded-lg ${
-          highContrast
-            ? 'bg-blue-900/50 border-2 border-blue-400'
-            : 'bg-blue-50 border-2 border-blue-200'
-        }`}
+        className={`mt-6 p-4 rounded-lg bg-blue-50 border-2 border-blue-200`}
       >
         <h4
           className={`font-semibold mb-3 ${textClasses} ${
