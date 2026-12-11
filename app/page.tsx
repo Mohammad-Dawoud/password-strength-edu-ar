@@ -9,6 +9,7 @@ import SpeakerNotes from '@/components/SpeakerNotes';
 import Modal from '@/components/Modal';
 import Icon from '@/components/Icon';
 import GuessingSimulation from '@/components/GuessingSimulation';
+import { version } from '@/package.json';
 
 const tabs = [
   { id: 'meter', label: 'مقياس قوة كلمة المرور', icon: 'meter' },
@@ -172,7 +173,7 @@ export default function Home() {
             <p>تعمل جميع الأدوات داخل المتصفح. لا يحفظ المختبر كلمات المرور التي تكتبها ولا يرسل أي بيانات إلى خادم خارجي. الغرض منه تعليمي وتوعوي فقط.</p>
             <div className="lab-credit">
               <p dir="ltr" className="flex items-center justify-center gap-2 text-center font-bold">
-                <span lang="en">Made By Mohammad Dawoud</span>
+                <span lang="en">Made by Mohammad Dawoud</span>
                 <svg viewBox="0 0 24 12" width="24" height="12" role="img" aria-label="علم فلسطين" className="shrink-0">
                   <path fill="#000" d="M0 0h24v4H0z" />
                   <path fill="#FFF" d="M0 4h24v4H0z" />
@@ -180,7 +181,15 @@ export default function Home() {
                   <path fill="#CE1126" d="m0 0 9 6-9 6z" />
                 </svg>
               </p>
-              <p className="lab-muted mt-1 text-sm">
+              <p className="lab-muted mt-1 text-center text-sm">النسخة العربية <bdi dir="ltr">{version}</bdi></p>
+              <div className="my-3 flex justify-center">
+                <a href="https://github.com/Mohammad-Dawoud/password-strength-edu-ar" target="_blank"
+                  rel="noopener noreferrer" className="lab-button lab-with-icon">
+                  <Icon name="github" fill="currentColor" stroke="none" />
+                  <span>مستودع المشروع على <bdi lang="en">GitHub</bdi></span>
+                </a>
+              </div>
+              <p className="lab-muted text-center text-sm">
                 النسخة العربية مشتقة من مشروع <bdi lang="en">Password Strength Meter</bdi> للمطوّر{' '}
                 <a href="https://github.com/baktistr/password-strength-demo" target="_blank" rel="noopener noreferrer" className="underline">
                   <bdi>baktistr</bdi>
