@@ -51,21 +51,15 @@ export default function PasswordMeterCompact({
 
   return (
     <div className="lab-meter">
-      {/* Password Input - Main focus area */}
-      <section>
-        <PasswordInput
-          password={password}
-          setPassword={setPassword}
-          presenterMode={presenterMode}
-          highContrast={highContrast}
-          onOpenPassphrase={() => setShowPassphraseMode(true)}
-        />
-      </section>
-
-      {/* Strength Bar - Always visible, prominent */}
-      <section>
+      <PasswordInput
+        password={password}
+        setPassword={setPassword}
+        presenterMode={presenterMode}
+        highContrast={highContrast}
+        onOpenPassphrase={() => setShowPassphraseMode(true)}
+      >
         <StrengthBar result={strengthResult} />
-      </section>
+      </PasswordInput>
 
       {/* Action Buttons Row - Checklist, Tips, Patterns */}
       <div className="lab-actions">

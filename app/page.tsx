@@ -97,86 +97,97 @@ export default function Home() {
           <h1><Icon name="shield" /> مختبر كلمات المرور</h1>
           <p>اختبر قوة كلمات المرور وتعلّم كيف تجعلها أكثر أماناً</p>
         </header>
-        <p className="lab-privacy" role="note">{FICTIONAL_PASSWORD_WARNING}</p>
+        <p className="lab-privacy" role="note" id="fictional-password-warning">
+          <Icon name="warning" /> <span>{FICTIONAL_PASSWORD_WARNING}</span>
+        </p>
 
-        <div className="lab-toolbar">
-          <PresenterMode
-            presenterMode={presenterMode}
-            setPresenterMode={setPresenterMode}
-            highContrast={highContrast}
-            setHighContrast={setHighContrast}
-            isFullscreen={isFullscreen}
-            toggleFullscreen={toggleFullscreen}
-            showNotes={showNotes}
-            setShowNotes={setShowNotes}
-          />
-          {fullscreenError && <p role="alert" className="mt-2 text-sm">يتعذّر فتح ملء الشاشة في هذا المتصفح.</p>}
-        </div>
+        <div className="lab-workspace">
+          <main className="lab-content">
+            <div className="lab-tabs" role="tablist" aria-label="أقسام المختبر" onKeyDown={handleTabKey}>
+              {tabs.map(({ id, label, icon }) => (
+                <button key={id} type="button" role="tab" id={`${id}-tab`} aria-controls={`${id}-panel`}
+                  aria-selected={activeTab === id} tabIndex={activeTab === id ? 0 : -1}
+                  onClick={() => selectTab(id)} className="lab-tab">
+                  <Icon name={icon} /> {label}
+                </button>
+              ))}
+            </div>
+            <div
+              className="lab-panel"
+              role="tabpanel"
+              id="meter-panel"
+              aria-labelledby="meter-tab"
+              hidden={activeTab !== 'meter'}
+            >
+              {activeTab === 'meter' && (
+                <PasswordMeterCompact presenterMode={presenterMode} highContrast={highContrast} />
+              )}
+            </div>
+            <div
+              className="lab-panel"
+              role="tabpanel"
+              id="challenge-panel"
+              aria-labelledby="challenge-tab"
+              hidden={activeTab !== 'challenge'}
+            >
+              {challengeOpened && <ChallengeGame presenterMode={presenterMode} highContrast={highContrast} />}
+            </div>
+            <div className="lab-panel" role="tabpanel" id="simulation-panel"
+              aria-labelledby="simulation-tab" hidden={activeTab !== 'simulation'}>
+              <GuessingSimulation />
+            </div>
+          </main>
 
-        {/* Speaker Notes Panel */}
-        {showNotes && (
-          <div>
-            <SpeakerNotes
-              highContrast={highContrast}
+          <aside className="lab-toolbar" aria-label="أدوات المختبر">
+            <PresenterMode
               presenterMode={presenterMode}
+              setPresenterMode={setPresenterMode}
+              highContrast={highContrast}
+              setHighContrast={setHighContrast}
+              isFullscreen={isFullscreen}
+              toggleFullscreen={toggleFullscreen}
+              showNotes={showNotes}
+              setShowNotes={setShowNotes}
             />
-          </div>
-        )}
-
-        {/* Tab Navigation - Compact */}
-        <div className="lab-tabs" role="tablist" aria-label="أقسام المختبر" onKeyDown={handleTabKey}>
-          {tabs.map(({ id, label, icon }) => (
-            <button key={id} type="button" role="tab" id={`${id}-tab`} aria-controls={`${id}-panel`}
-              aria-selected={activeTab === id} tabIndex={activeTab === id ? 0 : -1}
-              onClick={() => selectTab(id)} className="lab-tab">
-              <Icon name={icon} /> {label}
+            <button type="button" className="lab-tool lab-with-icon" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
+              <Icon name="info" /> حول المشروع
             </button>
-          ))}
+            {fullscreenError && <p role="alert" className="text-sm">يتعذّر فتح ملء الشاشة في هذا المتصفح.</p>}
+          </aside>
+          {showNotes && (
+            <div className="lab-notes">
+              <SpeakerNotes highContrast={highContrast} presenterMode={presenterMode} />
+            </div>
+          )}
         </div>
-
-        {/* Main Content - Fills remaining space */}
-        <main className="flex-1 min-h-0">
-          <div
-            className="lab-panel"
-            role="tabpanel"
-            id="meter-panel"
-            aria-labelledby="meter-tab"
-            hidden={activeTab !== 'meter'}
-          >
-            {activeTab === 'meter' && (
-              <PasswordMeterCompact presenterMode={presenterMode} highContrast={highContrast} />
-            )}
-          </div>
-          <div
-            className="lab-panel"
-            role="tabpanel"
-            id="challenge-panel"
-            aria-labelledby="challenge-tab"
-            hidden={activeTab !== 'challenge'}
-          >
-            {challengeOpened && <ChallengeGame presenterMode={presenterMode} highContrast={highContrast} />}
-          </div>
-          <div className="lab-panel" role="tabpanel" id="simulation-panel"
-            aria-labelledby="simulation-tab" hidden={activeTab !== 'simulation'}>
-            <GuessingSimulation />
-          </div>
-        </main>
-
-        <footer className="lab-footer">
-          <button type="button" className="lab-about lab-with-icon" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
-            <Icon name="info" /> حول المشروع
-          </button>
-        </footer>
         <Modal isOpen={showAbout} onClose={() => setShowAbout(false)} title="حول المشروع"
           presenterMode={presenterMode} highContrast={highContrast}>
-          <p>تجربة تعليمية لمعرض التكنولوجيا المدرسي.</p>
-          <p className="mt-2">يحسب المتصفح الدرجة. لا تُحفَظ المدخلات ولا تُرسل خارج التطبيق.</p>
-          <p className="mt-4">
-            مشتق من مشروع <bdi lang="en">Password Strength Meter</bdi> للمطوّر{' '}
-            <a href="https://github.com/baktistr/password-strength-demo" target="_blank" rel="noopener noreferrer" className="underline">
-              <bdi>baktistr</bdi>
-            </a>.
-          </p>
+          <div className="space-y-3">
+            <p>مختبر كلمات المرور أداة تفاعلية تساعد الطلاب والزوار على فهم قوة كلمات المرور، وكيف يؤثر فيها الطول وتنوّع المحارف والأنماط الشائعة.</p>
+            <ul className="list-disc ps-5">
+              <li>مقياس قوة كلمة المرور</li>
+              <li>تحدي كلمات المرور</li>
+              <li>محاكاة التخمين</li>
+            </ul>
+            <p>تعمل جميع الأدوات داخل المتصفح. لا يحفظ المختبر كلمات المرور التي تكتبها ولا يرسل أي بيانات إلى خادم خارجي. الغرض منه تعليمي وتوعوي فقط.</p>
+            <div className="lab-credit">
+              <p dir="ltr" className="flex items-center justify-center gap-2 text-center font-bold">
+                <span lang="en">Made By Mohammad Dawoud</span>
+                <svg viewBox="0 0 24 12" width="24" height="12" role="img" aria-label="علم فلسطين" className="shrink-0">
+                  <path fill="#000" d="M0 0h24v4H0z" />
+                  <path fill="#FFF" d="M0 4h24v4H0z" />
+                  <path fill="#007A3D" d="M0 8h24v4H0z" />
+                  <path fill="#CE1126" d="m0 0 9 6-9 6z" />
+                </svg>
+              </p>
+              <p className="lab-muted mt-1 text-sm">
+                النسخة العربية مشتقة من مشروع <bdi lang="en">Password Strength Meter</bdi> للمطوّر{' '}
+                <a href="https://github.com/baktistr/password-strength-demo" target="_blank" rel="noopener noreferrer" className="underline">
+                  <bdi>baktistr</bdi>
+                </a>.
+              </p>
+            </div>
+          </div>
         </Modal>
       </div>
     </div>

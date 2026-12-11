@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useId } from 'react';
+import { useState, useId, type ReactNode } from 'react';
 import { SAMPLE_PASSWORDS } from '@/utils/constants';
 import Icon from './Icon';
 
@@ -10,6 +10,7 @@ interface PasswordInputProps {
   presenterMode: boolean;
   highContrast: boolean;
   onOpenPassphrase?: () => void;
+  children: ReactNode;
 }
 
 /**
@@ -22,74 +23,65 @@ export default function PasswordInput({
   presenterMode,
   highContrast,
   onOpenPassphrase,
+  children,
 }: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [showSamples, setShowSamples] = useState(false);
 
-  // Unique ID for accessibility
-  const passwordId = useId();
+  // Stable ID for restoring focus to the examples button
+  const samplesId = useId();
 
   return (
-    <div className="lab-entry">
-      {/* Password Input */}
-      <div>
-        <label htmlFor={passwordId} className="lab-field-label">
-          كلمة مرور تجريبية
-        </label>
-        <div className="lab-field-row">
-          <input
-            id={passwordId}
-            dir="auto"
-            autoCapitalize="none"
-            type={showPassword ? 'text' : 'password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="اكتب كلمة مرور خيالية"
-            className="lab-field"
-            aria-describedby={`${passwordId}-help`}
-            autoComplete="off"
-            spellCheck="false"
-          />
-          <div className="lab-field-tools">
-            {/* Show/Hide Toggle */}
+    <>
+      <div className="lab-field-row">
+        <input
+          dir="rtl"
+          autoCapitalize="none"
+          type={showPassword ? 'text' : 'password'}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="ادخل كلمة مرور تجريبية"
+          className="lab-field"
+          aria-label="كلمة مرور تجريبية"
+          aria-describedby="fictional-password-warning"
+          autoComplete="off"
+          spellCheck="false"
+        />
+        <div className="lab-field-tools">
+          {/* Show/Hide Toggle */}
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="lab-button"
+            aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+            title={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+            aria-pressed={showPassword}
+          >
+            <Icon name={showPassword ? 'eyeOff' : 'eye'} />
+          </button>
+          {/* Clear Button */}
+          {password && (
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={() => setPassword('')}
               className="lab-button"
-              aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-              title={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-              aria-pressed={showPassword}
+              aria-label="مسح كلمة المرور"
+              title="مسح كلمة المرور"
             >
-              <Icon name={showPassword ? 'eyeOff' : 'eye'} />
+              <Icon name="clear" />
             </button>
-            {/* Clear Button */}
-            {password && (
-              <button
-                type="button"
-                onClick={() => setPassword('')}
-                className="lab-button"
-                aria-label="مسح كلمة المرور"
-                title="مسح كلمة المرور"
-              >
-                <Icon name="clear" />
-              </button>
-            )}
-          </div>
+          )}
         </div>
-        <p
-          id={`${passwordId}-help`}
-          className="lab-field-hint"
-        >
-          استخدم مثالًا خياليًا في هذا الحقل.
-        </p>
       </div>
+
+      {children}
 
       {/* Sample Passwords and Passphrase Buttons */}
       <div className="lab-examples">
         <div className="relative flex-1">
           <button
             type="button"
-            id={`${passwordId}-samples`}
+            id={`${samplesId}-samples`}
             onClick={() => setShowSamples(!showSamples)}
             className="lab-button w-full text-start flex justify-between items-center"
             aria-expanded={showSamples}
@@ -109,7 +101,7 @@ export default function PasswordInput({
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {
                   setShowSamples(false);
-                  document.getElementById(`${passwordId}-samples`)?.focus();
+                  document.getElementById(`${samplesId}-samples`)?.focus();
                 }
               }}
               aria-label="أمثلة لكلمات المرور"
@@ -150,6 +142,6 @@ export default function PasswordInput({
           </button>
         )}
       </div>
-    </div>
+    </>
   );
 }

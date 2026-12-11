@@ -2,6 +2,7 @@ import type { SVGProps } from 'react';
 
 const paths = {
   shield: 'M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Zm-3-10 2 2 4-4',
+  warning: 'M12 3 2 21h20L12 3Zm0 6v5m0 3v.1',
   eye: 'M2 12s3-6 10-6 10 6 10 6-3 6-10 6-10-6-10-6ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   eyeOff: 'm3 3 18 18M10 6a11 11 0 0 1 2 0c7 0 10 6 10 6a14 14 0 0 1-3 3M6 7a14 14 0 0 0-4 5s3 6 10 6c1 0 3-.3 4-1M10 10a3 3 0 0 0 4 4',
   clear: 'M9 4h6m-12 3h18M6 7l1 14h10l1-14M10 11v6m4-6v6',
