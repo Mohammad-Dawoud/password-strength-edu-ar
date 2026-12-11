@@ -60,6 +60,15 @@ export default function GuessingSimulation() {
         المجموعات افتراضية ومبسّطة، وتشمل 94 محرفًا مطبوعًا من ASCII دون المسافة في الخيار الأوسع.
         لا تشمل جميع محارف Unicode. السرعات افتراضية للتعلّم.
       </p>
+      <div className="simulation-formula lab-surface">
+        <p>معادلة عدد الاحتمالات <bdi dir="ltr">N = C<sup>L</sup></bdi></p>
+        <p className="lab-muted text-sm">
+          <bdi>N</bdi> عدد الاحتمالات، و<bdi>C</bdi> عدد المحارف المحتملة، و<bdi>L</bdi> طول كلمة المرور.
+        </p>
+        <p className="font-bold" aria-live="polite">
+          <bdi dir="ltr">{size}<sup>{length}</sup> = {formatPossibilities(possibilities)}</bdi>
+        </p>
+      </div>
       <dl className="simulation-results lab-surface" aria-live="polite">
         <div><dt>محارف المجموعة</dt><dd>{size}</dd></div>
         <div><dt>إجمالي الاحتمالات</dt><dd><bdi dir="ltr">{formatPossibilities(possibilities)}</bdi></dd></div>
@@ -68,7 +77,7 @@ export default function GuessingSimulation() {
       </dl>
       <figure className="simulation-chart">
         <figcaption className="font-bold">الاحتمالات بحسب الطول</figcaption>
-        <p className="lab-muted text-sm">المحور الرأسي لوغاريتمي. كل خطوة رأسية تمثّل ضرب العدد في 10 أس 16.</p>
+        <p className="lab-muted text-sm">المحور الرأسي يعرض عدد الاحتمالات بمقياس لوغاريتمي. كل خطوة رأسية تمثّل ضرب العدد في 10 أس 16.</p>
         <svg viewBox="0 0 376 158" role="img"
           aria-label={`رسم الاحتمالات على مقياس لوغاريتمي. الطول المحدد ${length} والاحتمالات ${formatPossibilities(possibilities)}`}>
           {[0, 16, 32, 48, 64].map((exp) => (
@@ -81,6 +90,7 @@ export default function GuessingSimulation() {
           <path d={`M ${x(1)} ${y(Math.log10(size))} L ${x(32)} ${y(32 * Math.log10(size))}`} className="simulation-curve" />
           <circle cx={x(length)} cy={y(length * Math.log10(size))} r="5" className="simulation-point" />
         </svg>
+        <p className="lab-muted text-center text-sm">طول كلمة المرور (المحور الأفقي)</p>
         <div className="lab-tools" role="group" aria-label="اختيار طول من الرسم">
           {chartLengths.map((value) => (
             <button type="button" key={value} aria-pressed={value === length} className="lab-tool" onClick={() => setLength(value)}>{value}</button>
@@ -89,6 +99,7 @@ export default function GuessingSimulation() {
       </figure>
       <div className="simulation-explanation">
         <p>كل موضع إضافي يضرب عدد الاحتمالات في <strong>{size}</strong>. اختيار المحارف عشوائيًا يجعل الأنماط المتوقعة أقل احتمالًا.</p>
+        <p>يظهر الخط مستقيمًا لأن المقياس اللوغاريتمي يمثّل الضرب المتكرر بخطوات متساوية، بينما يزداد عدد الاحتمالات بصورة أسية.</p>
         <p>تفترض المحاكاة اختيارًا عشوائيًا مستقلًا لكل محرف وتجربة الاحتمالات دون تكرار. قد تُخمّن كلمة طويلة متوقعة أو مبنية على كلمات شائعة أسرع بكثير من هذه النتائج النظرية.</p>
       </div>
     </section>
