@@ -4,7 +4,37 @@
  */
 
 import { COMMON_PASSWORDS, KEYBOARD_PATTERNS, COMMON_WORDS, PET_NAMES, DICTIONARY_WORDS } from './constants';
-import { checkDictionaries, DictionaryMatch } from './dictionaries';
+import { checkDictionaries, getCategoryLabel } from './dictionaries';
+import { foldArabicDigits, getCharacters } from './characters';
+
+export const PATTERN_LABELS: Readonly<Record<string, string>> = {
+  'common': 'كلمة شائعة',
+  'common-base': 'كلمة شائعة مع إضافات',
+  'sequential': 'تسلسل المحارف',
+  'sequential-minor': 'تسلسل المحارف',
+  'repeated': 'محارف متكررة',
+  'repeated-minor': 'محارف متكررة',
+  'repeated-excessive': 'تكرار محارف كثيرة',
+  'keyboard': 'نمط لوحة المفاتيح',
+  'keyboard-partial': 'جزء من نمط لوحة المفاتيح',
+  'year-recent': 'سنة قريبة',
+  'year': 'سنة',
+  'date': 'تاريخ',
+  'leet': 'استبدال بعض الحروف',
+  'leet-word': 'كلمة شائعة بحروف مستبدلة',
+  'season-year': 'فصل وسنة',
+  'month-year': 'شهر وسنة',
+  'pet-name': 'اسم حيوان أليف',
+  'word-transformation': 'تغيير كلمة شائعة',
+  'common-substring': 'جزء شائع',
+  'digits-at-end': 'أرقام في النهاية',
+  'dictionary-password': 'كلمة مرور شائعة',
+  'dictionary-english': 'كلمة شائعة بالإنجليزية',
+  'dictionary-name': 'اسم شائع',
+  'dictionary-phrase': 'عبارة شائعة',
+  'dictionary-pet': 'اسم حيوان أليف شائع',
+  'dictionary-word': 'كلمة من القاموس',
+};
 
 export interface PatternMatch {
   type: string;
@@ -23,7 +53,7 @@ export function checkCommonPassword(password: string): PatternMatch | null {
   if (COMMON_PASSWORDS.includes(lower)) {
     return {
       type: 'common',
-      description: 'This is a very common password that attackers try first',
+      description: "كلمة مرور شائعة يسهل تخمينها.",
       penalty: 70, // Severe penalty - nearly impossible to recover from
     };
   }
@@ -33,7 +63,7 @@ export function checkCommonPassword(password: string): PatternMatch | null {
     if (lower.startsWith(common) && lower.length <= common.length + 4) {
       return {
         type: 'common-base',
-        description: 'Based on a common password with minor additions',
+        description: "تعتمد على كلمة مرور شائعة مع إضافات بسيطة.",
         penalty: 50, // Major penalty - dictionary base is very weak
       };
     }
@@ -46,34 +76,31 @@ export function checkCommonPassword(password: string): PatternMatch | null {
  * Check for sequential characters (123, abc, etc.)
  */
 export function checkSequentialChars(password: string): PatternMatch | null {
-  const lower = password.toLowerCase();
+  const characters = getCharacters(foldArabicDigits(password.toLowerCase()));
+  const arabicAlphabet = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
   let sequentialCount = 0;
 
-  for (let i = 0; i < lower.length - 2; i++) {
-    const c1 = lower.charCodeAt(i);
-    const c2 = lower.charCodeAt(i + 1);
-    const c3 = lower.charCodeAt(i + 2);
+  for (let i = 0; i < characters.length - 2; i++) {
+    const triplet = characters.slice(i, i + 3).map((character) => character.replace(/\p{M}/gu, ''));
+    const arabicPositions = triplet.map((character) => arabicAlphabet.indexOf(character));
+    const positions = triplet.every(Boolean) && arabicPositions.every((position) => position !== -1)
+      ? arabicPositions
+      : triplet.map((character) => /^[\x00-\x7F]$/.test(character) ? character.charCodeAt(0) : NaN);
+    const step = positions[1] - positions[0];
 
-    // Check for ascending sequence
-    if (c2 === c1 + 1 && c3 === c2 + 1) {
-      sequentialCount++;
-    }
-    // Check for descending sequence
-    if (c2 === c1 - 1 && c3 === c2 - 1) {
-      sequentialCount++;
-    }
+    if (Math.abs(step) === 1 && positions[2] - positions[1] === step) sequentialCount++;
   }
 
   if (sequentialCount >= 4) {
     return {
       type: 'sequential',
-      description: 'Contains multiple sequential characters (like 123 or abc)',
+      description: "تحتوي على عدة تسلسلات من الحروف أو الأرقام.",
       penalty: 10,
     };
   } else if (sequentialCount >= 2) {
     return {
       type: 'sequential-minor',
-      description: 'Contains sequential characters',
+      description: "تحتوي على محارف متتالية.",
       penalty: 3,
     };
   }
@@ -89,9 +116,10 @@ export function checkRepeatedChars(password: string): PatternMatch | null {
   let maxRepeat = 1;
   let currentRepeat = 1;
   let totalRepeats = 0;
+  const characters = getCharacters(password.toLowerCase());
 
-  for (let i = 1; i < password.length; i++) {
-    if (password[i].toLowerCase() === password[i - 1].toLowerCase()) {
+  for (let i = 1; i < characters.length; i++) {
+    if (characters[i] === characters[i - 1]) {
       currentRepeat++;
       maxRepeat = Math.max(maxRepeat, currentRepeat);
       totalRepeats++;
@@ -104,28 +132,28 @@ export function checkRepeatedChars(password: string): PatternMatch | null {
   if (maxRepeat >= 5) {
     return {
       type: 'repeated',
-      description: 'Contains many repeated characters in a row (adds length but not strength)',
+      description: "تكرار محارف كثيرة يزيد طول الكلمة ويسهل توقعها.",
       penalty: 30, // Severe - clearly padding
     };
   } else if (maxRepeat >= 4) {
     return {
       type: 'repeated',
-      description: 'Contains repeated characters (adds minimal strength)',
+      description: "تكرار المحارف لا يضيف قوة تُذكر.",
       penalty: 20,
     };
   } else if (maxRepeat >= 3) {
     return {
       type: 'repeated-minor',
-      description: 'Contains repeated characters',
+      description: "تحتوي على محارف متكررة.",
       penalty: 10,
     };
   }
 
   // Additional penalty if overall repetition is high
-  if (totalRepeats > password.length * 0.3) {
+  if (totalRepeats > characters.length * 0.3) {
     return {
       type: 'repeated-excessive',
-      description: 'Too many repeated characters throughout password',
+      description: "تتكرر محارف كثيرة فيها.",
       penalty: 15,
     };
   }
@@ -143,7 +171,7 @@ export function checkKeyboardPatterns(password: string): PatternMatch | null {
     if (lower.includes(pattern) || lower.includes(pattern.split('').reverse().join(''))) {
       return {
         type: 'keyboard',
-        description: 'Contains a keyboard pattern (like qwerty or asdf)',
+        description: "تحتوي على نمط من مفاتيح متجاورة.",
         penalty: 20,
       };
     }
@@ -156,7 +184,7 @@ export function checkKeyboardPatterns(password: string): PatternMatch | null {
       if (lower.includes(subPattern)) {
         return {
           type: 'keyboard-partial',
-          description: 'Contains a partial keyboard pattern',
+          description: "تحتوي على جزء من نمط لوحة المفاتيح.",
           penalty: 10,
         };
       }
@@ -172,7 +200,7 @@ export function checkKeyboardPatterns(password: string): PatternMatch | null {
 export function checkYearPatterns(password: string): PatternMatch | null {
   // Match years from 1900-2099
   const yearRegex = /(19[0-9]{2}|20[0-9]{2})/;
-  const matches = password.match(yearRegex);
+  const matches = foldArabicDigits(password).match(yearRegex);
 
   if (matches) {
     const year = parseInt(matches[1]);
@@ -180,13 +208,13 @@ export function checkYearPatterns(password: string): PatternMatch | null {
     if (year >= 2000 && year <= 2030) {
       return {
         type: 'year-recent',
-        description: 'Contains a recent year (commonly used in passwords)',
+        description: "تحتوي على سنة قريبة يسهل توقعها.",
         penalty: 8,
       };
     }
     return {
       type: 'year',
-      description: 'Contains a year pattern',
+      description: "تحتوي على رقم يشبه السنة.",
       penalty: 5,
     };
   }
@@ -198,6 +226,7 @@ export function checkYearPatterns(password: string): PatternMatch | null {
  * Check for date patterns (like 01/01, 1234, etc.)
  */
 export function checkDatePatterns(password: string): PatternMatch | null {
+  const folded = foldArabicDigits(password);
   // Common date formats
   const datePatterns = [
     /\d{2}\/\d{2}/,      // 01/01
@@ -208,10 +237,10 @@ export function checkDatePatterns(password: string): PatternMatch | null {
   ];
 
   for (const pattern of datePatterns) {
-    if (pattern.test(password)) {
+    if (pattern.test(folded)) {
       return {
         type: 'date',
-        description: 'Contains a date-like pattern',
+        description: "تحتوي على أرقام تشبه التاريخ.",
         penalty: 10,
       };
     }
@@ -248,7 +277,7 @@ export function checkLeetSpeak(password: string): PatternMatch | null {
   if (COMMON_PASSWORDS.includes(converted) && converted !== password.toLowerCase()) {
     return {
       type: 'leet',
-      description: 'Uses common letter substitutions (like @ for a) that attackers know',
+      description: "تستخدم بدائل شائعة للحروف، مثل استخدام رمز يشبه الحرف.",
       penalty: 25, // Significant penalty - still dictionary-based
     };
   }
@@ -258,7 +287,7 @@ export function checkLeetSpeak(password: string): PatternMatch | null {
     if (converted.includes(word) && word.length >= 4) {
       return {
         type: 'leet-word',
-        description: 'Contains a common word with substitutions',
+        description: "تحتوي على كلمة شائعة استُبدلت بعض حروفها.",
         penalty: 10, // Minor penalty
       };
     }
@@ -271,12 +300,12 @@ export function checkLeetSpeak(password: string): PatternMatch | null {
  * Check for Season+Year pattern (Summer2024, Winter2025, etc.)
  */
 export function checkSeasonPattern(password: string): PatternMatch | null {
-  const seasonPattern = /(spring|summer|fall|autumn|winter)(20[0-9]{2}|19[0-9]{2})/i;
+  const seasonPattern = /(spring|summer|fall|autumn|winter|الربيع|الصيف|الخريف|الشتاء|ربيع|صيف|خريف|شتاء)(20[0-9]{2}|19[0-9]{2})/i;
 
-  if (seasonPattern.test(password)) {
+  if (seasonPattern.test(foldArabicDigits(password))) {
     return {
       type: 'season-year',
-      description: 'Uses a Season+Year pattern that is very commonly guessed',
+      description: "اسم فصل متبوع بسنة نمط يسهل توقعه.",
       penalty: 15,
     };
   }
@@ -288,13 +317,13 @@ export function checkSeasonPattern(password: string): PatternMatch | null {
  * Check for Month+Year pattern (January2024, etc.)
  */
 export function checkMonthPattern(password: string): PatternMatch | null {
-  const months = 'january|february|march|april|may|june|july|august|september|october|november|december';
+  const months = 'january|february|march|april|may|june|july|august|september|october|november|december|يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر';
   const monthPattern = new RegExp(`(${months})(20[0-9]{2}|19[0-9]{2})`, 'i');
 
-  if (monthPattern.test(password)) {
+  if (monthPattern.test(foldArabicDigits(password))) {
     return {
       type: 'month-year',
-      description: 'Uses a Month+Year pattern that is commonly guessed',
+      description: "اسم شهر متبوع بسنة نمط يسهل توقعه.",
       penalty: 12,
     };
   }
@@ -312,7 +341,7 @@ export function checkPetNames(password: string): PatternMatch | null {
     if (lower.includes(petName) && petName.length >= 3) {
       return {
         type: 'pet-name',
-        description: `Don't use pet names (${petName.charAt(0).toUpperCase() + petName.slice(1)}) in passwords`,
+        description: "تحتوي على اسم حيوان أليف شائع.",
         penalty: 8,
         matched: petName,
       };
@@ -337,7 +366,7 @@ export function checkDictionaryWord(password: string): PatternMatch | null {
     if (stripped === lower || stripped.length >= lower.length - 2) {
       return {
         type: 'dictionary-word',
-        description: `Don't use dictionary words (${stripped})`,
+        description: "تحتوي على كلمة يسهل العثور عليها في القاموس.",
         penalty: 15,
         matched: stripped,
       };
@@ -353,7 +382,7 @@ export function checkDictionaryWord(password: string): PatternMatch | null {
           (stripped.endsWith(word) && stripped.length <= word.length + 3)) {
         return {
           type: 'dictionary-word',
-          description: `Don't use dictionary words (${word})`,
+          description: "تعتمد على كلمة من القاموس مع إضافات بسيطة.",
           penalty: 25,
           matched: word,
         };
@@ -410,7 +439,7 @@ export function checkWordTransformation(password: string): PatternMatch | null {
         const originalPhrase = match[0];
         return {
           type: 'word-transformation',
-          description: `Simple transformations of words or phrases (${originalPhrase} → ${password.replace(/[0-9]+$/, '')}) are predictable`,
+          description: "التغييرات البسيطة على العبارات الشائعة يسهل توقعها.",
           penalty: 20,
           matched: password,
           originalWord: originalPhrase,
@@ -435,7 +464,7 @@ export function checkCommonSubstring(password: string): PatternMatch | null {
       if (!lower.startsWith(common)) {
         return {
           type: 'common-substring',
-          description: `Avoid using very common passwords like "${common}" as part of your own password`,
+          description: "تحتوي على جزء شائع من كلمات المرور.",
           penalty: 15,
           matched: common,
         };
@@ -450,19 +479,15 @@ export function checkCommonSubstring(password: string): PatternMatch | null {
  * Check for digits only at the end (CyLab research shows this is a weak pattern)
  */
 export function checkDigitPlacement(password: string): PatternMatch | null {
-  // Check if password has digits
-  const hasDigits = /\d/.test(password);
-  if (!hasDigits) return null;
-
-  // Check if all digits are at the end
-  const endDigitsMatch = password.match(/^([^\d]*?)(\d+)$/);
+  // Check if all digits are at the end, preserving the original digits in the match.
+  const endDigitsMatch = password.match(/^([^\p{Nd}]*?)(\p{Nd}+)$/u);
   if (endDigitsMatch && endDigitsMatch[1].length > 0) {
     const digits = endDigitsMatch[2];
     // Only flag if there are many trailing digits (4+)
     if (digits.length >= 4) {
       return {
         type: 'digits-at-end',
-        description: 'Consider inserting digits into the middle, not just at the end',
+        description: "يمكن تخمين الأرقام بسهولة عند وضعها كلها في النهاية.",
         penalty: 5,
         matched: digits,
       };
@@ -488,20 +513,9 @@ export function checkExpandedDictionaries(password: string): PatternMatch | null
     current.penalty > worst.penalty ? current : worst
   );
   
-  // Map dictionary categories to user-friendly descriptions
-  const categoryDescriptions: Record<string, string> = {
-    'password': 'commonly used password',
-    'english': 'common English word',
-    'name': 'common name',
-    'phrase': 'common phrase',
-    'pet': 'common pet name'
-  };
-  
-  const categoryDesc = categoryDescriptions[worstMatch.category] || 'dictionary word';
-  
   return {
     type: `dictionary-${worstMatch.category}`,
-    description: `Contains "${worstMatch.word}" (${categoryDesc})`,
+    description: `يحتوي الإدخال على ${getCategoryLabel(worstMatch.category)}.`,
     penalty: worstMatch.penalty,
     matched: worstMatch.word,
   };

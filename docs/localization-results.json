@@ -1,0 +1,816 @@
+{
+  "baselineCommit": "79a226489034009847b1fa796288752b83361a77",
+  "baselineFile": "../password-strength-edu-ar-baseline.json",
+  "scoringThresholds": [
+    20,
+    40,
+    60,
+    80
+  ],
+  "userVisibleNumerals": "0–9; sample inputs retain their original script",
+  "examples": [
+    {
+      "id": "empty",
+      "input": "",
+      "before": {
+        "score": 0,
+        "label": "Enter a password",
+        "estimatedTime": "-",
+        "characterAnalysis": {
+          "hasLowercase": false,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": false,
+          "uniqueChars": 0,
+          "length": 0
+        }
+      },
+      "after": {
+        "score": 0,
+        "label": "أدخل كلمة مرور تجريبية",
+        "estimatedTime": "-",
+        "characterAnalysis": {
+          "hasLetter": false,
+          "hasUncasedLetter": false,
+          "hasLowercase": false,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": false,
+          "uniqueChars": 0,
+          "length": 0
+        }
+      },
+      "difference": 0,
+      "reason": "لم تتغير آلية التقييم لهذا المثال. تُرجمت رسائل النتيجة."
+    },
+    {
+      "id": "common",
+      "input": "password",
+      "before": {
+        "score": 0,
+        "label": "Very weak",
+        "estimatedTime": "Instantly",
+        "characterAnalysis": {
+          "hasLowercase": true,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": false,
+          "uniqueChars": 7,
+          "length": 8
+        }
+      },
+      "after": {
+        "score": 0,
+        "label": "ضعيفة جدًا",
+        "estimatedTime": "فورًا",
+        "characterAnalysis": {
+          "hasLetter": true,
+          "hasUncasedLetter": false,
+          "hasLowercase": true,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": false,
+          "uniqueChars": 7,
+          "length": 8
+        }
+      },
+      "difference": 0,
+      "reason": "لم تتغير آلية التقييم لهذا المثال. تُرجمت رسائل النتيجة."
+    },
+    {
+      "id": "numeric-sequence",
+      "input": "123456",
+      "before": {
+        "score": 0,
+        "label": "Very weak",
+        "estimatedTime": "Instantly",
+        "characterAnalysis": {
+          "hasLowercase": false,
+          "hasUppercase": false,
+          "hasNumbers": true,
+          "hasSymbols": false,
+          "uniqueChars": 6,
+          "length": 6
+        }
+      },
+      "after": {
+        "score": 0,
+        "label": "ضعيفة جدًا",
+        "estimatedTime": "فورًا",
+        "characterAnalysis": {
+          "hasLetter": false,
+          "hasUncasedLetter": false,
+          "hasLowercase": false,
+          "hasUppercase": false,
+          "hasNumbers": true,
+          "hasSymbols": false,
+          "uniqueChars": 6,
+          "length": 6
+        }
+      },
+      "difference": 0,
+      "reason": "لم تتغير آلية التقييم لهذا المثال. تُرجمت رسائل النتيجة."
+    },
+    {
+      "id": "repeated-letter",
+      "input": "aaaaaaaaaaaa",
+      "before": {
+        "score": 15,
+        "label": "Very weak",
+        "estimatedTime": "Seconds to minutes",
+        "characterAnalysis": {
+          "hasLowercase": true,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": false,
+          "uniqueChars": 1,
+          "length": 12
+        }
+      },
+      "after": {
+        "score": 15,
+        "label": "ضعيفة جدًا",
+        "estimatedTime": "من ثوانٍ إلى دقائق",
+        "characterAnalysis": {
+          "hasLetter": true,
+          "hasUncasedLetter": false,
+          "hasLowercase": true,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": false,
+          "uniqueChars": 1,
+          "length": 12
+        }
+      },
+      "difference": 0,
+      "reason": "لم تتغير آلية التقييم لهذا المثال. تُرجمت رسائل النتيجة."
+    },
+    {
+      "id": "season-year",
+      "input": "Summer2026!",
+      "before": {
+        "score": 0,
+        "label": "Very weak",
+        "estimatedTime": "Instantly",
+        "characterAnalysis": {
+          "hasLowercase": true,
+          "hasUppercase": true,
+          "hasNumbers": true,
+          "hasSymbols": true,
+          "uniqueChars": 9,
+          "length": 11
+        }
+      },
+      "after": {
+        "score": 0,
+        "label": "ضعيفة جدًا",
+        "estimatedTime": "فورًا",
+        "characterAnalysis": {
+          "hasLetter": true,
+          "hasUncasedLetter": false,
+          "hasLowercase": true,
+          "hasUppercase": true,
+          "hasNumbers": true,
+          "hasSymbols": true,
+          "uniqueChars": 9,
+          "length": 11
+        }
+      },
+      "difference": 0,
+      "reason": "لم تتغير آلية التقييم لهذا المثال. تُرجمت رسائل النتيجة."
+    },
+    {
+      "id": "passphrase",
+      "input": "correct-horse-battery-staple",
+      "before": {
+        "score": 88,
+        "label": "Very strong",
+        "estimatedTime": "Many years",
+        "characterAnalysis": {
+          "hasLowercase": true,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": true,
+          "uniqueChars": 13,
+          "length": 28
+        }
+      },
+      "after": {
+        "score": 88,
+        "label": "قوية جدًا",
+        "estimatedTime": "سنوات كثيرة",
+        "characterAnalysis": {
+          "hasLetter": true,
+          "hasUncasedLetter": false,
+          "hasLowercase": true,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": true,
+          "uniqueChars": 13,
+          "length": 28
+        }
+      },
+      "difference": 0,
+      "reason": "لم تتغير آلية التقييم لهذا المثال. تُرجمت رسائل النتيجة."
+    },
+    {
+      "id": "bundled-strong-example",
+      "input": "Kx7#Pm3@Qz9!Wy2&Rv5",
+      "before": {
+        "score": 85,
+        "label": "Very strong",
+        "estimatedTime": "Many years",
+        "characterAnalysis": {
+          "hasLowercase": true,
+          "hasUppercase": true,
+          "hasNumbers": true,
+          "hasSymbols": true,
+          "uniqueChars": 19,
+          "length": 19
+        }
+      },
+      "after": {
+        "score": 85,
+        "label": "قوية جدًا",
+        "estimatedTime": "سنوات كثيرة",
+        "characterAnalysis": {
+          "hasLetter": true,
+          "hasUncasedLetter": false,
+          "hasLowercase": true,
+          "hasUppercase": true,
+          "hasNumbers": true,
+          "hasSymbols": true,
+          "uniqueChars": 19,
+          "length": 19
+        }
+      },
+      "difference": 0,
+      "reason": "لم تتغير آلية التقييم لهذا المثال. تُرجمت رسائل النتيجة."
+    },
+    {
+      "id": "arabic",
+      "input": "سحابة-نهر-مفتاح",
+      "before": {
+        "score": 64,
+        "label": "Strong",
+        "estimatedTime": "Days to weeks",
+        "characterAnalysis": {
+          "hasLowercase": false,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": true,
+          "uniqueChars": 12,
+          "length": 15
+        }
+      },
+      "after": {
+        "score": 69,
+        "label": "قوية",
+        "estimatedTime": "من أيام إلى أسابيع",
+        "characterAnalysis": {
+          "hasLetter": true,
+          "hasUncasedLetter": true,
+          "hasLowercase": false,
+          "hasUppercase": false,
+          "hasNumbers": false,
+          "hasSymbols": true,
+          "uniqueChars": 12,
+          "length": 15
+        }
+      },
+      "difference": 5,
+      "reason": "احتُسبت الحروف العربية فئةً مستقلة عن شرطات الفصل، فزادت درجة التنوّع 5 نقاط."
+    },
+    {
+      "id": "mixed-arabic-and-latin",
+      "input": "مدار-Ab٢٧!",
+      "before": {
+        "score": 43,
+        "label": "OK",
+        "estimatedTime": "Hours to days",
+        "characterAnalysis": {
+          "hasLowercase": true,
+          "hasUppercase": true,
+          "hasNumbers": false,
+          "hasSymbols": true,
+          "uniqueChars": 10,
+          "length": 10
+        }
+      },
+      "after": {
+        "score": 48,
+        "label": "متوسطة",
+        "estimatedTime": "من ساعات إلى أيام",
+        "characterAnalysis": {
+          "hasLetter": true,
+          "hasUncasedLetter": true,
+          "hasLowercase": true,
+          "hasUppercase": true,
+          "hasNumbers": true,
+          "hasSymbols": true,
+          "uniqueChars": 10,
+          "length": 10
+        }
+      },
+      "difference": 5,
+      "reason": "الأرقام الهندية أصبحت فئة أرقام مستقلة عن الرمز. أدى ذلك إلى زيادة 5 نقاط للتنوّع."
+    }
+  ],
+  "unicodeCases": [
+    {
+      "input": "123456",
+      "score": 0,
+      "characters": {
+        "hasLetter": false,
+        "hasUncasedLetter": false,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": true,
+        "hasSymbols": false,
+        "uniqueChars": 6,
+        "length": 6
+      },
+      "patterns": [
+        {
+          "type": "dictionary-password",
+          "penalty": 40
+        },
+        {
+          "type": "sequential",
+          "penalty": 10
+        },
+        {
+          "type": "keyboard-partial",
+          "penalty": 10
+        }
+      ]
+    },
+    {
+      "input": "١٢٣٤٥٦",
+      "score": 0,
+      "characters": {
+        "hasLetter": false,
+        "hasUncasedLetter": false,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": true,
+        "hasSymbols": false,
+        "uniqueChars": 6,
+        "length": 6
+      },
+      "patterns": [
+        {
+          "type": "dictionary-password",
+          "penalty": 40
+        },
+        {
+          "type": "sequential",
+          "penalty": 10
+        }
+      ]
+    },
+    {
+      "input": "۱۲۳۴۵۶",
+      "score": 0,
+      "characters": {
+        "hasLetter": false,
+        "hasUncasedLetter": false,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": true,
+        "hasSymbols": false,
+        "uniqueChars": 6,
+        "length": 6
+      },
+      "patterns": [
+        {
+          "type": "dictionary-password",
+          "penalty": 40
+        },
+        {
+          "type": "sequential",
+          "penalty": 10
+        }
+      ]
+    },
+    {
+      "input": "12٣۴56",
+      "score": 0,
+      "characters": {
+        "hasLetter": false,
+        "hasUncasedLetter": false,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": true,
+        "hasSymbols": false,
+        "uniqueChars": 6,
+        "length": 6
+      },
+      "patterns": [
+        {
+          "type": "dictionary-password",
+          "penalty": 40
+        },
+        {
+          "type": "sequential",
+          "penalty": 10
+        }
+      ]
+    },
+    {
+      "input": "بَبَبَبَ",
+      "score": 0,
+      "characters": {
+        "hasLetter": true,
+        "hasUncasedLetter": true,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": false,
+        "hasSymbols": false,
+        "uniqueChars": 1,
+        "length": 4
+      },
+      "patterns": [
+        {
+          "type": "repeated",
+          "penalty": 20
+        }
+      ]
+    },
+    {
+      "input": "ابتثجح",
+      "score": 4,
+      "characters": {
+        "hasLetter": true,
+        "hasUncasedLetter": true,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": false,
+        "hasSymbols": false,
+        "uniqueChars": 6,
+        "length": 6
+      },
+      "patterns": [
+        {
+          "type": "sequential",
+          "penalty": 10
+        }
+      ]
+    },
+    {
+      "input": "حجثتبا",
+      "score": 4,
+      "characters": {
+        "hasLetter": true,
+        "hasUncasedLetter": true,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": false,
+        "hasSymbols": false,
+        "uniqueChars": 6,
+        "length": 6
+      },
+      "patterns": [
+        {
+          "type": "sequential",
+          "penalty": 10
+        }
+      ]
+    },
+    {
+      "input": "🧑‍🔬",
+      "score": 4,
+      "characters": {
+        "hasLetter": false,
+        "hasUncasedLetter": false,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": false,
+        "hasSymbols": true,
+        "uniqueChars": 1,
+        "length": 1
+      },
+      "patterns": []
+    },
+    {
+      "input": "صيف٢٠٢٥",
+      "score": 0,
+      "characters": {
+        "hasLetter": true,
+        "hasUncasedLetter": true,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": true,
+        "hasSymbols": false,
+        "uniqueChars": 6,
+        "length": 7
+      },
+      "patterns": [
+        {
+          "type": "year-recent",
+          "penalty": 8
+        },
+        {
+          "type": "season-year",
+          "penalty": 15
+        },
+        {
+          "type": "digits-at-end",
+          "penalty": 5
+        }
+      ]
+    },
+    {
+      "input": "ليلى۲۰۲۵",
+      "score": 0,
+      "characters": {
+        "hasLetter": true,
+        "hasUncasedLetter": true,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": true,
+        "hasSymbols": false,
+        "uniqueChars": 6,
+        "length": 8
+      },
+      "patterns": [
+        {
+          "type": "dictionary-name",
+          "penalty": 15
+        },
+        {
+          "type": "year-recent",
+          "penalty": 8
+        },
+        {
+          "type": "digits-at-end",
+          "penalty": 5
+        }
+      ]
+    },
+    {
+      "input": "كلمةالمرور",
+      "score": 0,
+      "characters": {
+        "hasLetter": true,
+        "hasUncasedLetter": true,
+        "hasLowercase": false,
+        "hasUppercase": false,
+        "hasNumbers": false,
+        "hasSymbols": false,
+        "uniqueChars": 7,
+        "length": 10
+      },
+      "patterns": [
+        {
+          "type": "dictionary-password",
+          "penalty": 40
+        }
+      ]
+    }
+  ],
+  "challenge": [
+    {
+      "input": "password",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "input": "qwerty",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "input": "123456789",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "input": "letmein",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "input": "P@ssw0rd!",
+      "before": 3,
+      "after": 3
+    },
+    {
+      "input": "Summer2026!",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "input": "MySecret#2024",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "input": "Kitty42!",
+      "before": 23,
+      "after": 23
+    },
+    {
+      "input": "Max!2025",
+      "before": 25,
+      "after": 25
+    },
+    {
+      "input": "Bear123!",
+      "before": 23,
+      "after": 23
+    },
+    {
+      "input": "Fluffy!1",
+      "before": 22,
+      "after": 22
+    },
+    {
+      "input": "Abc!@#12",
+      "before": 38,
+      "after": 38
+    },
+    {
+      "input": "Star!123",
+      "before": 38,
+      "after": 38
+    },
+    {
+      "input": "Moon#42!",
+      "before": 38,
+      "after": 38
+    },
+    {
+      "input": "Sunset2024!",
+      "before": 35,
+      "after": 35
+    },
+    {
+      "input": "BlueSky#42",
+      "before": 48,
+      "after": 48
+    },
+    {
+      "input": "Ocean#Wave7",
+      "before": 43,
+      "after": 43
+    },
+    {
+      "input": "Cloud9#Sky!",
+      "before": 43,
+      "after": 43
+    },
+    {
+      "input": "Zx9@Km4!Pq",
+      "before": 48,
+      "after": 48
+    },
+    {
+      "input": "Nq5#Wr8!Yt",
+      "before": 48,
+      "after": 48
+    },
+    {
+      "input": "RedBlue#42!",
+      "before": 53,
+      "after": 53
+    },
+    {
+      "input": "Alpha#Beta9",
+      "before": 53,
+      "after": 53
+    },
+    {
+      "input": "Gamma!Ray#4",
+      "before": 52,
+      "after": 52
+    },
+    {
+      "input": "xK9mL2pQ7nR4",
+      "before": 58,
+      "after": 58
+    },
+    {
+      "input": "Jazz&Blues#247!",
+      "before": 75,
+      "after": 75
+    },
+    {
+      "input": "Coffee&Cake22",
+      "before": 67,
+      "after": 67
+    },
+    {
+      "input": "R2D2&C3PO#Rule!",
+      "before": 75,
+      "after": 75
+    },
+    {
+      "input": "jumping-frogs-swim",
+      "before": 77,
+      "after": 77
+    },
+    {
+      "input": "2Fast&2Furious!",
+      "before": 74,
+      "after": 74
+    },
+    {
+      "input": "Tr0ub4dor&3Horse",
+      "before": 68,
+      "after": 68
+    },
+    {
+      "input": "Kx7#Pm3@Qz9!Wy2&Rv5",
+      "before": 85,
+      "after": 85
+    },
+    {
+      "input": "My3Dogs&2CatsRunFast!",
+      "before": 94,
+      "after": 94
+    },
+    {
+      "input": "Green-Frog$Jumps-High#42",
+      "before": 91,
+      "after": 91
+    },
+    {
+      "input": "Kx7#Pm3@Qz9!Wy2&Jv5",
+      "before": 85,
+      "after": 85
+    },
+    {
+      "input": "Rocket$Moon#Stars42!",
+      "before": 77,
+      "after": 77
+    },
+    {
+      "input": "ابتثجح",
+      "before": null,
+      "after": 4
+    },
+    {
+      "input": "١٢٣٤٥٦",
+      "before": null,
+      "after": 0
+    },
+    {
+      "input": "سسسسسسسس",
+      "before": null,
+      "after": 0
+    },
+    {
+      "input": "ليلى۲۰۲۵",
+      "before": null,
+      "after": 0
+    },
+    {
+      "input": "كلمةالمرور",
+      "before": null,
+      "after": 0
+    },
+    {
+      "input": "نافذة-بلّور-مذنب-جزيرة",
+      "before": null,
+      "after": 91
+    },
+    {
+      "input": "مدار-Ab27!رفيف#قطار",
+      "before": null,
+      "after": 84
+    }
+  ],
+  "verification": {
+    "platform": "Windows x64",
+    "typeScript": "passed",
+    "nextStaticExport": "passed",
+    "browser": {
+      "viewports": [
+        [
+          390,
+          844
+        ],
+        [
+          1366,
+          900
+        ],
+        [
+          1920,
+          1080
+        ]
+      ],
+      "checks": [
+        "RTL layout, local Cairo, Arabic and mixed passwords, and western UI digits",
+        "Meter score and time label, example selection, reveal and clear",
+        "Checklist, tips and patterns dialogs, including Escape dismissal",
+        "Arabic and English passphrase generation and insertion",
+        "Challenge rank reassignment, reveal, scoring agreement, and ties",
+        "Presenter notes, text size, contrast, fullscreen, and keyboard tab navigation"
+      ],
+      "loadedAssetsAfterTyping": 8,
+      "externalResourcesObserved": 0,
+      "breachStatus": "not checked"
+    }
+  }
+}

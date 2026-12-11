@@ -4,9 +4,12 @@
  */
 
 import { analyzePatterns, calculatePatternPenalty, PatternMatch } from './patterns';
-import { LENGTH_SCORES, SCORE_THRESHOLDS } from './constants';
+import { SCORE_THRESHOLDS, STRENGTH_LABELS } from './constants';
+import { getCharacterCount, getCharacters } from './characters';
 
 export interface CharacterAnalysis {
+  hasLetter: boolean;
+  hasUncasedLetter: boolean;
   hasLowercase: boolean;
   hasUppercase: boolean;
   hasNumbers: boolean;
@@ -36,15 +39,18 @@ export interface StrengthResult {
  * Analyze character composition of password
  */
 export function analyzeCharacters(password: string): CharacterAnalysis {
-  const uniqueChars = new Set(password.toLowerCase()).size;
+  const characters = getCharacters(password);
+  const letters = Array.from(password).filter((character) => /\p{L}/u.test(character));
 
   return {
-    hasLowercase: /[a-z]/.test(password),
-    hasUppercase: /[A-Z]/.test(password),
-    hasNumbers: /[0-9]/.test(password),
-    hasSymbols: /[^a-zA-Z0-9]/.test(password),
-    uniqueChars,
-    length: password.length,
+    hasLetter: letters.length > 0,
+    hasUncasedLetter: letters.some((letter) => !/[\p{Ll}\p{Lu}\p{Lt}]/u.test(letter)),
+    hasLowercase: /\p{Ll}/u.test(password),
+    hasUppercase: /[\p{Lu}\p{Lt}]/u.test(password),
+    hasNumbers: /\p{Nd}/u.test(password),
+    hasSymbols: characters.some((character) => /[^\p{L}\p{M}\p{Nd}]/u.test(character)),
+    uniqueChars: new Set(characters.map((character) => character.toLowerCase())).size,
+    length: characters.length,
   };
 }
 
@@ -95,6 +101,7 @@ function calculateVarietyScore(analysis: CharacterAnalysis): number {
   let characterClasses = 0;
   if (analysis.hasLowercase) characterClasses++;
   if (analysis.hasUppercase) characterClasses++;
+  if (analysis.hasUncasedLetter && !analysis.hasLowercase && !analysis.hasUppercase) characterClasses++;
   if (analysis.hasNumbers) characterClasses++;
   if (analysis.hasSymbols) characterClasses++;
 
@@ -126,7 +133,7 @@ function calculateBonusScore(password: string, analysis: CharacterAnalysis): num
   if (analysis.length >= 30) bonus += 5;
 
   // Passphrase detection: multiple words separated by spaces or hyphens
-  const words = password.split(/[\s\-_]+/).filter(w => w.length >= 3);
+  const words = password.split(/[\s\-_]+/).filter(word => getCharacterCount(word) >= 3);
   if (words.length >= 3) bonus += 5;
   if (words.length >= 4) bonus += 3;
 
@@ -137,11 +144,11 @@ function calculateBonusScore(password: string, analysis: CharacterAnalysis): num
  * Get strength label based on score
  */
 function getStrengthLabel(score: number): string {
-  if (score < SCORE_THRESHOLDS.VERY_WEAK) return 'Very weak';
-  if (score < SCORE_THRESHOLDS.WEAK) return 'Weak';
-  if (score < SCORE_THRESHOLDS.OK) return 'OK';
-  if (score < SCORE_THRESHOLDS.STRONG) return 'Strong';
-  return 'Very strong';
+  if (score < SCORE_THRESHOLDS.VERY_WEAK) return STRENGTH_LABELS[0];
+  if (score < SCORE_THRESHOLDS.WEAK) return STRENGTH_LABELS[1];
+  if (score < SCORE_THRESHOLDS.OK) return STRENGTH_LABELS[2];
+  if (score < SCORE_THRESHOLDS.STRONG) return STRENGTH_LABELS[3];
+  return STRENGTH_LABELS[4];
 }
 
 /**
@@ -159,15 +166,15 @@ function getStrengthColor(score: number): string {
  * Estimate crack time category
  * This is a rough educational estimate, not precise
  */
-function estimateCrackTime(score: number, analysis: CharacterAnalysis): string {
+function estimateCrackTime(score: number): string {
   // Very rough estimates for educational purposes
-  if (score < 15) return 'Instantly';
-  if (score < 25) return 'Seconds to minutes';
-  if (score < 40) return 'Minutes to hours';
-  if (score < 55) return 'Hours to days';
-  if (score < 70) return 'Days to weeks';
-  if (score < 85) return 'Months to years';
-  return 'Many years';
+  if (score < 15) return 'فورًا';
+  if (score < 25) return 'من ثوانٍ إلى دقائق';
+  if (score < 40) return 'من دقائق إلى ساعات';
+  if (score < 55) return 'من ساعات إلى أيام';
+  if (score < 70) return 'من أيام إلى أسابيع';
+  if (score < 85) return 'من أشهر إلى سنوات';
+  return 'سنوات كثيرة';
 }
 
 /**
@@ -185,7 +192,7 @@ function generateSuggestions(
   const criticalPatterns = patterns.filter(p =>
     p.type === 'common' ||
     p.type === 'common-base' ||
-    p.type === 'dictionary-word' ||
+    p.type.startsWith('dictionary-') ||
     p.type === 'keyboard' ||
     p.type === 'season-year' ||
     p.type === 'month-year' ||
@@ -195,19 +202,19 @@ function generateSuggestions(
 
   for (const pattern of criticalPatterns) {
     if (pattern.type === 'common') {
-      suggestions.push('This is a very common password that appears in attacker dictionaries');
+      suggestions.push("تظهر هذه الكلمة في قوائم كلمات المرور الشائعة المستخدمة في هجوم القاموس.");
     } else if (pattern.type === 'common-base') {
-      suggestions.push('Based on a common password — minor additions don\'t help much');
-    } else if (pattern.type === 'dictionary-word') {
-      suggestions.push(pattern.description); // "Don't use dictionary words (word)"
+      suggestions.push("إضافة بضعة محارف إلى كلمة شائعة لا تجعلها صعبة التخمين.");
+    } else if (pattern.type.startsWith('dictionary-')) {
+      suggestions.push(pattern.description);
     } else if (pattern.type === 'keyboard') {
-      suggestions.push('Avoid keyboard patterns like "qwerty" or "asdf" — they\'re easily guessed');
+      suggestions.push("تجنّب ضغط مفاتيح متجاورة على لوحة المفاتيح.");
     } else if (pattern.type === 'season-year' || pattern.type === 'month-year') {
-      suggestions.push('Season+Year or Month+Year patterns are extremely predictable');
+      suggestions.push("من السهل تخمين اسم شهر أو فصل متبوع بسنة.");
     } else if (pattern.type === 'leet') {
-      suggestions.push('Letter substitutions (@=a, 0=o, etc.) are well-known to password crackers');
+      suggestions.push("استبدال الحروف برموز تشبهها طريقة شائعة يسهل توقعها.");
     } else if (pattern.type === 'leet-word') {
-      suggestions.push('Dictionary words with letter substitutions are still vulnerable');
+      suggestions.push("تبقى الكلمة الشائعة سهلة التخمين عند استبدال بعض حروفها.");
     }
   }
 
@@ -220,19 +227,19 @@ function generateSuggestions(
 
   for (const pattern of repeatPatterns) {
     if (pattern.type === 'repeated' || pattern.type === 'repeated-excessive') {
-      suggestions.push('Repeated characters add length but very little actual strength');
+      suggestions.push("يزيد التكرار الطول من دون أن يصعّب التخمين كثيرًا.");
     } else if (pattern.type === 'repeated-minor') {
-      suggestions.push('Some repeated characters detected — try varying your characters more');
+      suggestions.push("ظهرت محارف متكررة. جرّب تنويعها.");
     }
   }
 
   // Priority 3: Length (most important positive factor) - CyLab style messages
   if (analysis.length < 8) {
-    suggestions.push(`Make your password longer than ${analysis.length} characters`);
+    suggestions.push(`جرّب أكثر من ${analysis.length} محارف. يمكنك البدء بعبارة مرور.`);
   } else if (analysis.length < 12) {
-    suggestions.push('Aim for 12+ characters — length is your strongest defense');
+    suggestions.push("جرّب 12 محرفًا أو أكثر. الطول مهم لقوة كلمة المرور.");
   } else if (analysis.length < 16) {
-    suggestions.push('Consider 16+ characters for maximum security on important accounts');
+    suggestions.push("جرّب 16 محرفًا أو أكثر للحسابات المهمة.");
   }
 
   // Priority 4: Other patterns
@@ -247,43 +254,43 @@ function generateSuggestions(
 
   for (const pattern of otherPatterns) {
     if (pattern.type === 'sequential' || pattern.type === 'sequential-minor') {
-      suggestions.push('Avoid sequential patterns like "123" or "abc"');
+      suggestions.push("تجنّب الحروف أو الأرقام المتتالية.");
     } else if (pattern.type === 'year-recent') {
-      suggestions.push('Recent years (2000-2030) are commonly guessed by attackers');
+      suggestions.push("من السهل توقع سنوات قريبة مثل 2025.");
     } else if (pattern.type === 'year') {
-      suggestions.push('Birth years and dates are commonly tried in password attacks');
+      suggestions.push("تجنّب تواريخ الميلاد والسنوات ذات الصلة بك.");
     } else if (pattern.type === 'date') {
-      suggestions.push('Date patterns are predictable — avoid them in passwords');
+      suggestions.push("من السهل تخمين الأرقام المكتوبة على شكل تاريخ.");
     } else if (pattern.type === 'keyboard-partial') {
-      suggestions.push('Even partial keyboard patterns weaken your password');
+      suggestions.push("حتى جزء من صف لوحة المفاتيح قد يسهل تخمينه.");
     }
   }
 
   // Priority 5: Character variety - CyLab style messages
   if (patterns.length === 0 || score > 40) {
     if (!analysis.hasSymbols) {
-      suggestions.push('Consider using 1 or more symbols');
+      suggestions.push("يمكنك تجربة رمز مثل علامة التعجب مع الحفاظ على الطول.");
     }
     if (!analysis.hasNumbers) {
-      suggestions.push('Consider using 1 or more digits');
+      suggestions.push("يمكنك تجربة رقم بعيد عن التواريخ والتسلسلات الشائعة.");
     }
-    if (!analysis.hasUppercase && analysis.hasLowercase) {
-      suggestions.push('Consider using 1 or more uppercase letters');
+    if (!analysis.hasUncasedLetter && !analysis.hasUppercase && analysis.hasLowercase) {
+      suggestions.push("إذا كنت تكتب بالإنجليزية، جرّب حرفًا كبيرًا في موضع غير متوقع.");
     }
-    if (!analysis.hasLowercase && analysis.hasUppercase) {
-      suggestions.push('Consider using 1 or more lowercase letters');
+    if (!analysis.hasUncasedLetter && !analysis.hasLowercase && analysis.hasUppercase) {
+      suggestions.push("إذا كنت تكتب بالإنجليزية، جرّب حرفًا صغيرًا في موضع غير متوقع.");
     }
   }
 
   // If password is very strong, show positive reinforcement and best practices
   if (score >= 75 && patterns.length === 0) {
-    suggestions.push('✓ Strong password! Remember: never reuse it across different sites');
-    suggestions.push('✓ Use a password manager to generate and store unique passwords');
-    suggestions.push('✓ Enable two-factor authentication (MFA) for maximum protection');
+    suggestions.push("نتيجة قوية. استخدم كلمة مختلفة لكل حساب.");
+    suggestions.push("استخدم مدير كلمات المرور لتوليد كلمات فريدة وحفظها.");
+    suggestions.push("فعّل التحقق بخطوتين (2FA) لإضافة طبقة حماية.");
   } else if (score >= 60 && suggestions.length === 0) {
-    suggestions.push('✓ Good password! Consider making it even longer for important accounts');
-    suggestions.push('✓ Never reuse passwords across sites');
-    suggestions.push('✓ Enable MFA wherever possible');
+    suggestions.push("نتيجة جيدة. جرّب عبارة أطول للحسابات المهمة.");
+    suggestions.push("استخدم كلمة مختلفة لكل حساب.");
+    suggestions.push("فعّل التحقق بخطوتين (2FA) عندما يكون متاحًا.");
   }
 
   return suggestions;
@@ -300,10 +307,10 @@ function generateBetterChoice(
   analysis: CharacterAnalysis,
   currentScore: number
 ): string | undefined {
-  if (!password || password.length < 2) return undefined;
+  if (analysis.length < 2 || currentScore >= 60) return undefined;
 
-  // Only generate suggestions for passwords scoring below 60
-  if (currentScore >= 60) return undefined;
+  // Offer an independent example without splitting non-ASCII graphemes.
+  if (/[^\x00-\x7F]/.test(password)) return 'نافذة-بلّور-مذنب-جزيرة';
 
   let improved = password;
 
@@ -389,9 +396,11 @@ export function calculateStrength(password: string): StrengthResult {
   if (!password) {
     return {
       score: 0,
-      label: 'Enter a password',
+      label: 'أدخل كلمة مرور تجريبية',
       color: 'gray',
       characterAnalysis: {
+        hasLetter: false,
+        hasUncasedLetter: false,
         hasLowercase: false,
         hasUppercase: false,
         hasNumbers: false,
@@ -401,7 +410,7 @@ export function calculateStrength(password: string): StrengthResult {
       },
       patterns: [],
       crackTimeCategory: '-',
-      suggestions: ['Type a password above to see how strong it is'],
+      suggestions: ['اكتب كلمة مرور خيالية لتظهر نتيجتها.'],
     };
   }
 
@@ -430,7 +439,7 @@ export function calculateStrength(password: string): StrengthResult {
     color: getStrengthColor(score),
     characterAnalysis: analysis,
     patterns,
-    crackTimeCategory: estimateCrackTime(score, analysis),
+    crackTimeCategory: estimateCrackTime(score),
     suggestions: generateSuggestions(analysis, patterns, score),
     betterChoice,
   };

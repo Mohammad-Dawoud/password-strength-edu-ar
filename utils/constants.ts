@@ -68,19 +68,27 @@ export const COMMON_PASSWORDS: string[] = [
 // One example per strength category - tested against scoring algorithm
 export const SAMPLE_PASSWORDS = [
   // Very Weak (0-19): Common password with huge penalty
-  { label: '🔴 Very Weak: "password"', value: 'password', category: 'very-weak' },
+  { label: 'ضعيفة جدًا', value: 'password', category: 'very-weak' },
   
   // Weak (20-39): Short password
-  { label: '🟠 Weak: "Kitty42!"', value: 'Kitty42!', category: 'weak' },
+  { label: 'ضعيفة', value: 'Kitty42!', category: 'weak' },
   
   // OK (40-59): 10-11 chars with variety
-  { label: '🟡 OK: "BlueSky#42"', value: 'BlueSky#42', category: 'ok' },
+  { label: 'متوسطة', value: 'BlueSky#42', category: 'ok' },
   
   // Strong (60-79): 15+ chars with variety
-  { label: '🟢 Strong: "Jazz&Blues#247!"', value: 'Jazz&Blues#247!', category: 'strong' },
+  { label: 'قوية', value: 'Jazz&Blues#247!', category: 'strong' },
   
   // Very Strong (80+): 20+ chars with all character types
-  { label: '💪 Very Strong: "Kx7#Pm3@Qz9!Wy2&Rv5"', value: 'Kx7#Pm3@Qz9!Wy2&Rv5', category: 'very-strong' },
+  { label: 'قوية جدًا', value: 'Kx7#Pm3@Qz9!Wy2&Rv5', category: 'very-strong' },
+  // Original classroom fixtures with no connection to real accounts.
+  { label: 'كلمة عربية قصيرة', value: 'نور', category: 'very-weak' },
+  { label: 'تسلسل بالأرقام العربية', value: '١٢٣٤٥٦', category: 'very-weak' },
+  { label: 'تكرار حرف عربي', value: 'سسسسسسسس', category: 'very-weak' },
+  { label: 'كلمة عربية شائعة', value: 'كلمةالمرور', category: 'very-weak' },
+  { label: 'اسم وتاريخ', value: 'ليلى٢٠٢٥', category: 'weak' },
+  { label: 'عبارة مرور عربية', value: 'نافذة-بلّور-مذنب-جزيرة', category: 'strong' },
+  { label: 'مثال طويل مختلط', value: 'مدار-Ab27!رفيف#قطار', category: 'strong' },
 ];
 
 // Keyboard patterns (rows and common walks)
@@ -236,6 +244,9 @@ export const PET_NAMES: string[] = [
 ];
 
 // Scoring thresholds
+export const STRENGTH_LABELS = ['ضعيفة جدًا', 'ضعيفة', 'متوسطة', 'قوية', 'قوية جدًا'] as const;
+export const FICTIONAL_PASSWORD_WARNING = 'جرّب كلمة مرور خيالية فقط. لا تدخل كلمة مرور تستخدمها في أي من حساباتك الحقيقية.';
+
 export const SCORE_THRESHOLDS = {
   VERY_WEAK: 20,
   WEAK: 40,
@@ -270,225 +281,192 @@ export const PASSPHRASE_VERBS: string[] = [
   'glides', 'soars', 'bounces', 'sparkles', 'shines', 'glows',
 ];
 
-// Challenge game passwords pool - 4 random ones selected each round
-// Scores are actual values from the scoring algorithm
+export const ARABIC_PASSPHRASE_WORDS = [
+  'نافذة', 'بلّور', 'مذنب', 'جزيرة', 'سنونو', 'مظلة', 'بحيرة', 'صندوق',
+  'رفيف', 'كتاب', 'جسر', 'ورد', 'مرآة', 'قطار', 'قمر', 'مرجان',
+  'شارع', 'مرفأ', 'دفتر', 'سلم', 'فلين', 'منارة', 'سراج', 'حجر',
+];
+
+// Challenge pool: four examples are evaluated by the meter in each round.
 export const CHALLENGE_PASSWORDS_POOL = [
   // === VERY WEAK (0-19) - Common passwords, huge penalties ===
   {
     password: 'password',
-    score: 0,
-    explanation: 'One of the most common passwords. Attackers try this first!',
+    explanation: "من أكثر الأمثلة شيوعًا. يسهل تخمينه في هجوم القاموس.",
   },
   {
     password: 'qwerty',
-    score: 0,
-    explanation: 'Keyboard pattern - in every attacker\'s dictionary.',
+    explanation: "ترتيب مفاتيح متجاورة يعرفه كثير من الناس.",
   },
   {
     password: '123456789',
-    score: 0,
-    explanation: 'Simple number sequence. Cracked in milliseconds.',
+    explanation: "تسلسل رقمي قصير يسهل توقعه.",
   },
   {
     password: 'letmein',
-    score: 0,
-    explanation: 'Classic common password. Never use it!',
+    explanation: "مثال شائع جدًا، لذلك تحصل عليه بسهولة قوائم التخمين.",
   },
   {
     password: 'P@ssw0rd!',
-    score: 3,
-    explanation: 'Leet speak (@ for a, 0 for o) is well-known to attackers.',
+    explanation: "تبديل بعض الحروف برموز تشبهها لا يخفي الكلمة الشائعة.",
   },
   {
     password: 'Summer2026!',
-    score: 0,
-    explanation: 'Season+Year pattern is extremely common and guessable.',
+    explanation: "اسم فصل متبوع بسنة نمط يسهل تخمينه.",
   },
   {
     password: 'MySecret#2024',
-    score: 0,
-    explanation: 'Contains \"secret\" - a common password word. Heavily penalized.',
+    explanation: "يتضمن كلمة شائعة تعني «سر».",
   },
 
   // === WEAK (20-39) - Short or patterned ===
   {
     password: 'Kitty42!',
-    score: 23,
-    explanation: '8 chars with variety, but too short and contains pet name.',
+    explanation: "التنوّع موجود، لكن الطول محدود وفيها اسم مألوف.",
   },
   {
     password: 'Max!2025',
-    score: 25,
-    explanation: '8 chars with variety, but contains common name "Max".',
+    explanation: "اسم قصير متبوع بمحارف شائعة يسهل توقعه.",
   },
   {
     password: 'Bear123!',
-    score: 23,
-    explanation: '8 chars - pet name "bear" reduces strength significantly.',
+    explanation: "اسم حيوان مألوف يقلّل من قوة المثال.",
   },
   {
     password: 'Fluffy!1',
-    score: 22,
-    explanation: '8 chars with pet name. Too short and predictable.',
+    explanation: "اسم مألوف مع طول محدود.",
   },
   {
     password: 'Abc!@#12',
-    score: 38,
-    explanation: '8 chars with symbols, but sequential letters are weak.',
+    explanation: "توجد رموز، لكن الحروف المتتابعة تسهّل التخمين.",
   },
   {
     password: 'Star!123',
-    score: 38,
-    explanation: '8 chars - common word "star" and sequential numbers.',
+    explanation: "تجمع بين كلمة مألوفة وأرقام متتالية.",
   },
   {
     password: 'Moon#42!',
-    score: 38,
-    explanation: '8 chars with variety, but common word "moon" detected.',
+    explanation: "تحتوي على كلمة قصيرة مألوفة مع بعض التنويع.",
   },
   {
     password: 'Sunset2024!',
-    score: 35,
-    explanation: '11 chars but year pattern (2024) is predictable.',
+    explanation: "السنة في نهاية المثال تسهّل توقعه.",
   },
 
   // === OK (40-59) - Decent length, some issues ===
   {
     password: 'BlueSky#42',
-    score: 48,
-    explanation: '10 chars with good variety. Decent but could be longer.',
+    explanation: "تنوّع متوسط. جرّب زيادة الطول.",
   },
   {
     password: 'Ocean#Wave7',
-    score: 43,
-    explanation: '11 chars with variety. Dictionary words reduce score.',
+    explanation: "الكلمات الشائعة تقلّل الدرجة رغم التنوّع.",
   },
   {
     password: 'Cloud9#Sky!',
-    score: 43,
-    explanation: '11 chars - common words detected but good variety.',
+    explanation: "التنوّع مفيد، لكن المثال لا يزال قريبًا من كلمات شائعة.",
   },
   {
     password: 'Zx9@Km4!Pq',
-    score: 48,
-    explanation: '10 random chars. No patterns, approaching strong.',
+    explanation: "مثال عشوائي قصير نسبيًا من دون نمط ظاهر.",
   },
   {
     password: 'Nq5#Wr8!Yt',
-    score: 48,
-    explanation: '10 random chars with symbols. Good entropy!',
+    explanation: "توزيع المحارف والرموز يقلل من الأنماط الظاهرة.",
   },
   {
     password: 'RedBlue#42!',
-    score: 53,
-    explanation: '11 chars with colors. Simple words but good length.',
+    explanation: "الألوان سهلة التذكر، وقد تكون متوقعة.",
   },
   {
     password: 'Alpha#Beta9',
-    score: 53,
-    explanation: '11 chars with Greek letters. Creative approach!',
+    explanation: "تجمع بين أسماء حروف مألوفة وبعض الرموز.",
   },
   {
     password: 'Gamma!Ray#4',
-    score: 52,
-    explanation: '11 chars with science theme. Good variety.',
+    explanation: "تتضمن كلمات مرتبطة بالعلوم مع بعض التنوّع.",
   },
   {
     password: 'xK9mL2pQ7nR4',
-    score: 58,
-    explanation: '12 random chars. Good variety, approaching strong territory.',
+    explanation: "تنوّع جيد بلا كلمات واضحة، ويمكن تحسينه بالطول.",
   },
 
   // === STRONG (60-79) - Good length and variety ===
   {
     password: 'Jazz&Blues#247!',
-    score: 75,
-    explanation: '15 chars with symbols, numbers. No dictionary words!',
+    explanation: "الطول وتنوّع المحارف يرفعان الدرجة.",
   },
   {
     password: 'Coffee&Cake22',
-    score: 67,
-    explanation: '13 chars with symbols. Length helps even with simple words.',
+    explanation: "الطول يساعد حتى عندما تكون الكلمات مألوفة.",
   },
   {
     password: 'R2D2&C3PO#Rule!',
-    score: 75,
-    explanation: '15 chars with pop culture reference. Creative and strong!',
+    explanation: "مرجع ثقافي مألوف مع طول جيّد وبعض التنوّع.",
   },
   {
     password: 'jumping-frogs-swim',
-    score: 77,
-    explanation: '18-char passphrase. Easy to remember, hard to crack.',
+    explanation: "عبارة أطول وأسهل في التذكّر من خليط قصير.",
   },
   {
     password: '2Fast&2Furious!',
-    score: 74,
-    explanation: '15 chars with numbers in middle. Movie reference works!',
+    explanation: "وضع الأرقام داخل العبارة يغيّر النمط المعتاد.",
   },
   {
     password: 'Tr0ub4dor&3Horse',
-    score: 68,
-    explanation: '16 mixed chars. Good variety and length combination.',
+    explanation: "تنوّع وطول يجعلان المثال أقل قابلية للتوقع.",
   },
 
   // === VERY STRONG (80+) - Long passphrases with variety ===
   {
     password: 'Kx7#Pm3@Qz9!Wy2&Rv5',
-    score: 85,
-    explanation: '20 random chars with all types. No patterns detected!',
+    explanation: "محارف متنوعة بلا نمط واضح في المقياس.",
   },
   {
     password: 'My3Dogs&2CatsRunFast!',
-    score: 94,
-    explanation: '21 chars, memorable sentence. Numbers in middle helps!',
+    explanation: "جملة طويلة يسهل تذكّرها، مع رقم في وسطها.",
   },
   {
     password: 'Green-Frog$Jumps-High#42',
-    score: 91,
-    explanation: '24 chars, creative passphrase with variety. Outstanding!',
+    explanation: "عدّة كلمات في عبارة طويلة تساعد على رفع الدرجة.",
   },
   {
     password: 'Kx7#Pm3@Qz9!Wy2&Jv5',
-    score: 85,
-    explanation: '19 random chars with all types. Maximum entropy!',
+    explanation: "طول وتنوّع من دون كلمات واضحة.",
   },
   {
     password: 'Rocket$Moon#Stars42!',
-    score: 77,
-    explanation: '20 chars with space theme. Creative and strong!',
+    explanation: "عبارة ذات موضوع واحد، مع تنوّع وطول ملحوظين.",
   },
+  // Original Arabic and mixed-language classroom fixtures.
+  { password: 'ابتثجح', explanation: 'تتبع الحروف ترتيب الأبجدية، فيسهل توقعها.' },
+  { password: '١٢٣٤٥٦', explanation: 'تغيير شكل الأرقام لا يغيّر تسلسلها.' },
+  { password: 'سسسسسسسس', explanation: 'تكرار الحرف يزيد الطول ويترك النمط واضحًا.' },
+  { password: 'ليلى۲۰۲۵', explanation: 'اسم مع سنة قريبة من الأمثلة التي يسهل توقعها.' },
+  { password: 'كلمةالمرور', explanation: 'عبارة مألوفة تستخدم أحيانًا اسمًا لكلمة المرور نفسها.' },
+  { password: 'نافذة-بلّور-مذنب-جزيرة', explanation: 'عدة كلمات غير مترابطة تجعل العبارة أطول وأسهل في التذكر.' },
+  { password: 'مدار-Ab27!رفيف#قطار', explanation: 'يجمع المثال بين لغتين ورموز، ويستفيد من الطول وتنوّع المحارف.' },
 ];
 
 // Speaker notes content
 export const SPEAKER_NOTES = {
   intro: `
-    Welcome to the Password Strength Meter demo! This tool is designed to teach
-    password security concepts interactively.
-
-    Key talking points:
-    • LENGTH is the most important factor - each character exponentially increases cracking time
-    • Common patterns (Season+Year, l33tspeak) are well-known to attackers
-    • Password managers + MFA are the real solutions
+جرّب الأمثلة الخيالية فقط وذكّر الطلاب بعدم إدخال كلمة مرور حقيقية.
+• اسأل الطلاب أولًا عمّا يجعل كلمة المرور سهلة التخمين.
+• وضّح أن التخمين الشامل يجرّب احتمالات كثيرة، بينما يبدأ هجوم القاموس بكلمات وأنماط شائعة.
   `,
   meter: `
-    As you demo the meter:
-    • Start with "password" to show a very weak example
-    • Try "Summer2026!" to show why patterns are weak
-    • Show "correct-horse-battery-staple" to demonstrate passphrase strength
-    • Emphasize: longer is always better than complex-but-short
+• جرّب تسلسلًا رقميًا ثم عبارة مرور عربية متعددة الكلمات.
+• اشرح أثر الطول والأنماط المتوقعة. العربية لا تحتوي على حروف كبيرة وصغيرة.
+• الزمن المعروض تقدير تعليمي مستند إلى الدرجة.
   `,
   challenge: `
-    For the ranking challenge:
-    • Let the audience discuss before revealing answers
-    • Ask "Who thinks #1 is strongest? #2?" etc.
-    • Reveal answers one by one for dramatic effect
-    • Key insight: the passphrase wins despite no special characters!
+• اطلب من الطلاب ترتيب الأمثلة الأربعة وشرح اختياراتهم قبل كشف الإجابات.
+• بيّن أن أكثر من مثال قد يحصل على الدرجة نفسها.
   `,
   tips: `
-    Closing recommendations:
-    1. Use a password manager (show examples: Bitwarden, 1Password)
-    2. Enable MFA/2FA everywhere possible
-    3. Use unique passwords for every site
-    4. Check haveibeenpwned.com for breached accounts
+• استخدم كلمة مرور مختلفة لكل حساب ومديرًا موثوقًا لكلمات المرور.
+• فعّل التحقق بخطوتين حيثما أمكن.
+• فحص التسريبات غير متاح في نسخة المعرض.
   `,
 };

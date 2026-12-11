@@ -1,112 +1,38 @@
-# Password Strength Meter
+# مختبر كلمات المرور
 
-An interactive password strength meter demo built for Privacy Day workshops. Helps teach password security concepts in an engaging, hands-on way.
+**Password Security Lab** تجربة تفاعلية لمعرض التكنولوجيا المدرسي لطلاب الصفوف التاسع والعاشر والحادي عشر وزوار المعرض. جرّب كلمة مرور خيالية فقط. لا تدخل كلمة مرور تستخدمها في أي من حساباتك الحقيقية.
 
-**[Live Demo](https://password-strength-demo.vercel.app)** (deploy your own!)
+- **مقياس قوة كلمة المرور** يعرض درجة من 0 إلى 100، مع أسبابها ونصائح لتجربة أمثلة أخرى.
+- **الزمن التقديري للتخمين** فئة تعليمية مبنية على درجة المقياس. قد يختلف زمن التخمين الفعلي بحسب الظروف.
+- **مولّد عبارات المرور** يعرض أمثلة بالعربية أو الإنجليزية من 3 إلى 6 كلمات.
+- **تحدي كلمات المرور** أربع كلمات في كل جولة، مع شرح الإجابات وإظهار التعادل.
+- **وضع العرض** تكبير النص والتباين العالي وملء الشاشة وملاحظات مقدّم العرض.
 
-## Features
+## الخصوصية
 
-- **Password Strength Meter** - Real-time scoring (0-100) with visual feedback
-- **Pattern Detection** - Identifies common passwords, keyboard patterns, leet speak, date patterns
-- **Passphrase Generator** - Demonstrates the power of word-based passwords
-- **Audience Challenge** - Interactive game where participants rank passwords by strength
-- **Presenter Mode** - Big text, high contrast, fullscreen for workshops
-- **Speaker Notes** - Built-in talk track for presenters
-- **100% Client-Side** - No data ever sent or stored anywhere
+يحسب التطبيق النتائج في المتصفح. لا يحفظ مدخلات المقياس ولا يرسلها. فحص تسريب كلمات المرور غير متاح في نسخة المعرض. بقيت واجهة التكامل الأصلية في `utils/hibp.ts` للرجوع إليها، دون استدعائها من الواجهة. الخط وملفات التطبيق جزء من التصدير الثابت.
 
-## Privacy & Security
+## التشغيل المحلي
 
-This tool is designed with privacy in mind:
-- Runs entirely in your browser
-- No backend, no API calls, no analytics
-- No password data is ever transmitted or stored
-- Safe for demonstrations with fictional passwords
-
-## Quick Start
-
-```bash
-# Install dependencies
-npm install
-
-# Run development server
+```sh
+npm ci
 npm run dev
-
-# Build for production
-npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+يفتح خادم التطوير على `http://localhost:3000`. يُنشئ الأمر `npm run build` حزمة ثابتة في `out/` يمكن تقديمها بخادم ملفات محلي، ويعمل التصدير من دون الطلب المتكرر للاعتماديات أو الخطوط من الإنترنت. مبني باستخدام Next.js 14 وTypeScript وTailwind CSS.
 
-## Deploy to Vercel
+يحتاج `npm run lint` إلى إعداد ESLint في المشروع. [تدقيق الاعتماديات](docs/dependency-audit.md) · [نتائج مقارنة الفاحص](docs/localization-results.json)
 
-1. Push to GitHub
-2. Import repo in [Vercel](https://vercel.com)
-3. Click Deploy
+## طريقة حساب القوة
 
-Or use the CLI:
-```bash
-npm i -g vercel
-vercel
-```
+تجمع الخوارزمية النقاط المترتبة على الطول وتنوّع المحارف ومكافأة عبارة المرور، ثم تخصم نقاط الأنماط الشائعة. بقيت أوزان الدرجة من 0 إلى 100 وحدود مستويات القوة والفئات الزمنية كما هي. يُحسب طول الإدخال من مجموعات المحارف المرئية عند توفر `Intl.Segmenter`، ويستخدم نقاط Unicode على المتصفحات التي تفتقر إليه.
 
-## Tech Stack
+تُعامل الحروف العربية كحروف بلا حالة كبيرة أو صغيرة. وتُفحص أنماط الأرقام الغربية والعربية والهندية الممتدة في نسخة تحليلية مع بقاء الإدخال على حاله. أمثلة العربية وقائمة كلمات المولّد أمثلة تعليمية أُعدّت لهذا المشروع. لا تستند إلى كلمات مرور حسابات أو مجموعة تسريبات. تستخدم اللعبة المقياس نفسه عند حساب درجات الأمثلة.
 
-- [Next.js 14](https://nextjs.org/) (App Router)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
+## الترخيص والنسب
 
-## Scoring Algorithm
+المشروع مشتق من [Password Strength Meter](https://github.com/baktistr/password-strength-demo) للمطوّر [baktistr](https://github.com/baktistr). يذكر [الملف التعريفي الأصلي](https://github.com/baktistr/password-strength-demo#license) ترخيص MIT والاستخدام التعليمي، ولا يوجد ملف `LICENSE` مستقل في الإصدار الأساسي. محفوظة أيضًا [معاينة المشروع الأصلي](https://password-strength-demo.vercel.app/).
 
-The password strength scoring methodology is inspired by research from the [CUPS Lab Password Meter](https://github.com/cupslab/password_meter), a data-driven password meter developed by researchers at Carnegie Mellon University and the University of Chicago.
+المنهجية مستوحاة من [CUPS Lab Password Meter](https://github.com/cupslab/password_meter) ومن بحث [Ur et al.، ‏CHI 2017](https://dl.acm.org/citation.cfm?id=3026050). يشكر المشروع الأصلي مساهمي المختبر من Carnegie Mellon University وUniversity of Chicago وهم Felicia Alfieri وMaung Aung وLujo Bauer وNicolas Christin وJessica Colnago وLorrie Faith Cranor وHenry Dixon وPardis Emami Naeini وHana Habib وNoah Johnson وWilliam Melicher وMichael Stroucken وJosh Tan وBlase Ur. تبقى مصادر القواميس الأصلية موثّقة في `utils/dictionaries.ts`.
 
-The score is calculated based on:
-
-| Factor | Weight |
-|--------|--------|
-| Length (most important) | Up to 75 points |
-| Character variety | Up to 20 points |
-| Passphrase bonus | Up to 15 points |
-| Pattern penalties | -5 to -70 points |
-
-### Length Thresholds
-- 8+ characters: Minimum
-- 12+ characters: Recommended
-- 16+ characters: Excellent
-- 20+ characters: Maximum length score
-
-### Detected Patterns
-- Common passwords (password, 123456, qwerty, etc.)
-- Keyboard walks (qwerty, asdf, zxcv)
-- Sequential characters (123, abc)
-- Year patterns (2024, 1990)
-- Season/month patterns (Summer2024)
-- Leet speak substitutions (P@ssw0rd)
-
-## Workshop Usage
-
-### Presenter Mode
-Click "Big Text" and "High Contrast" for better visibility on projectors.
-
-### Speaker Notes
-Toggle "Speaker Notes" to see talking points for each section.
-
-### Audience Challenge
-Use the "Audience Challenge" tab for an interactive ranking game:
-- 4 random passwords displayed each round
-- Audience votes on which is strongest
-- Reveal answers with explanations
-- Click "New Round" for fresh passwords
-
-## License
-
-MIT - Use freely for educational purposes.
-
-## Credits
-
-- Scoring methodology inspired by [CUPS Lab Password Meter](https://github.com/cupslab/password_meter)
-- Research paper: Ur et al. "Design and Evaluation of a Data-Driven Password Meter" ([CHI 2017](https://dl.acm.org/citation.cfm?id=3026050))
-- CUPS Lab contributors: Felicia Alfieri, Maung Aung, Lujo Bauer, Nicolas Christin, Jessica Colnago, Lorrie Faith Cranor, Henry Dixon, Pardis Emami Naeini, Hana Habib, Noah Johnson, William Melicher, Michael Stroucken, Josh Tan, and Blase Ur (Carnegie Mellon University & University of Chicago)
-
-## Contributing
-
-Contributions welcome! Please open an issue or PR.
+خط **Cairo** من [Google Fonts](https://github.com/google/fonts/tree/main/ofl/cairo)، محفوظ بنسخ WOFF2 بالعربية واللاتينية واللاتينية الموسّعة. [ترخيص الخط SIL Open Font License 1.1](public/fonts/cairo/OFL.txt)

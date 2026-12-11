@@ -18,7 +18,7 @@ export default function Checklist({
   highContrast,
 }: ChecklistProps) {
   const { characterAnalysis, patterns } = result;
-  const { length, hasLowercase, hasUppercase, hasNumbers, hasSymbols } = characterAnalysis;
+  const { length, hasUncasedLetter, hasLowercase, hasUppercase, hasNumbers, hasSymbols } = characterAnalysis;
 
   // Style classes
   const itemClasses = `
@@ -62,7 +62,7 @@ export default function Checklist({
           presenterMode ? 'text-presenter-lg' : 'text-lg'
         }`}
       >
-        Password Checklist
+        معايير قوة كلمة المرور
       </h3>
 
       <div className="space-y-2">
@@ -71,13 +71,13 @@ export default function Checklist({
           <CheckIcon pass={length >= 8} />
           <div>
             <p className={textClasses}>
-              <strong>At least 8 characters</strong>
+              <strong>8 محارف على الأقل</strong>
               {length > 0 && (
-                <span className={mutedClasses}> (currently {length})</span>
+                <span className={mutedClasses}> (العدد الحالي {length})</span>
               )}
             </p>
             <p className={`${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'}`}>
-              Absolute minimum — but you should aim higher!
+              هذا حدّ مرجعي في المقياس. جرّب كلمة أطول.
             </p>
           </div>
         </div>
@@ -86,14 +86,14 @@ export default function Checklist({
           <CheckIcon pass={length >= LENGTH_SCORES.GOOD_LENGTH} />
           <div>
             <p className={textClasses}>
-              <strong>12+ characters</strong>
-              <span className={`ml-2 px-2 py-0.5 rounded text-xs font-medium
+              <strong>12 محرفًا أو أكثر</strong>
+              <span className={`ms-2 px-2 py-0.5 rounded text-xs font-medium
                 ${highContrast ? 'bg-blue-800 text-blue-100' : 'bg-blue-100 text-blue-800'}`}>
-                Recommended
+                يُنصح به
               </span>
             </p>
             <p className={`${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'}`}>
-              Each additional character makes cracking exponentially harder
+              قد يجعل الطول الإضافي التخمين أصعب، خصوصًا مع تجنّب الأنماط الشائعة.
             </p>
           </div>
         </div>
@@ -105,27 +105,35 @@ export default function Checklist({
           }`}
         >
           <p className={`${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'} mb-2`}>
-            Character variety (helpful but less important than length):
+            تنوّع المحارف مفيد، وللطول وزن أكبر في الدرجة.
           </p>
+          {hasUncasedLetter && (
+            <p className={`mb-2 text-xs ${mutedClasses}`}>
+              الحروف العربية ضمن فئة الحروف، وليس لها حالة كبيرة أو صغيرة.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
-            <span
-              className={`px-2 py-1 rounded text-xs font-medium ${
-                hasLowercase
-                  ? highContrast ? 'bg-green-800 text-green-100' : 'bg-green-100 text-green-800'
-                  : highContrast ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-500'
-              }`}
-            >
-              lowercase (a-z)
-            </span>
-            <span
-              className={`px-2 py-1 rounded text-xs font-medium ${
-                hasUppercase
-                  ? highContrast ? 'bg-green-800 text-green-100' : 'bg-green-100 text-green-800'
-                  : highContrast ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-500'
-              }`}
-            >
-              UPPERCASE (A-Z)
-            </span>
+            {hasUncasedLetter && <span className="rounded px-2 py-1 text-xs font-medium bg-green-800 text-green-100">حروف بلا تمييز للحالة</span>}
+            {(!hasUncasedLetter || hasLowercase || hasUppercase) && <>
+              <span
+                className={`px-2 py-1 rounded text-xs font-medium ${
+                  hasLowercase
+                    ? highContrast ? 'bg-green-800 text-green-100' : 'bg-green-100 text-green-800'
+                    : highContrast ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-500'
+                }`}
+              >
+                حروف لاتينية صغيرة
+              </span>
+              <span
+                className={`px-2 py-1 rounded text-xs font-medium ${
+                  hasUppercase
+                    ? highContrast ? 'bg-green-800 text-green-100' : 'bg-green-100 text-green-800'
+                    : highContrast ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-500'
+                }`}
+              >
+                حروف لاتينية كبيرة
+              </span>
+              </>}
             <span
               className={`px-2 py-1 rounded text-xs font-medium ${
                 hasNumbers
@@ -133,7 +141,7 @@ export default function Checklist({
                   : highContrast ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-500'
               }`}
             >
-              numbers (0-9)
+              أرقام
             </span>
             <span
               className={`px-2 py-1 rounded text-xs font-medium ${
@@ -142,7 +150,7 @@ export default function Checklist({
                   : highContrast ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-500'
               }`}
             >
-              symbols (!@#$)
+              رموز أو مسافات
             </span>
           </div>
         </div>
@@ -155,7 +163,7 @@ export default function Checklist({
                 presenterMode ? 'text-presenter-sm' : 'text-sm'
               }`}
             >
-              Patterns Detected:
+              الأنماط المكتشفة
             </p>
             {patterns.map((pattern, index) => (
               <div

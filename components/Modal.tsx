@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, ReactNode } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
 interface ModalProps {
   isOpen: boolean;
@@ -24,23 +24,42 @@ export default function Modal({
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // Handle escape key
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
+  const titleId = useId();
 
-  // Focus trap
   useEffect(() => {
-    if (isOpen && modalRef.current) {
-      modalRef.current.focus();
-    }
+    if (!isOpen) return;
+    const previousFocus = document.activeElement;
+    modalRef.current?.focus();
+
+    return () => {
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
   }, [isOpen]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const controls = modalRef.current?.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href]',
+    );
+    if (!controls?.length) return;
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    const active = document.activeElement;
+
+    if (event.shiftKey && (active === first || active === modalRef.current)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || active === modalRef.current)) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -53,13 +72,13 @@ export default function Modal({
   `;
 
   const titleClasses = `
-    font-bold mb-4
+    font-bold mb-4 pe-8
     ${highContrast ? 'text-white' : 'text-gray-900'}
     ${presenterMode ? 'text-presenter-lg' : 'text-xl'}
   `;
 
   const closeButtonClasses = `
-    absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center
+    absolute top-4 end-4 w-8 h-8 rounded-full flex items-center justify-center
     transition-colors
     ${highContrast ? 'bg-gray-700 text-white hover:bg-gray-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}
     ${presenterMode ? 'text-lg' : 'text-base'}
@@ -71,7 +90,8 @@ export default function Modal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
+      onKeyDown={handleKeyDown}
     >
       <div
         ref={modalRef}
@@ -82,11 +102,11 @@ export default function Modal({
         <button
           onClick={onClose}
           className={closeButtonClasses}
-          aria-label="Close modal"
+          aria-label="إغلاق النافذة"
         >
           ✕
         </button>
-        <h2 id="modal-title" className={titleClasses}>
+        <h2 id={titleId} className={titleClasses}>
           {title}
         </h2>
         {children}

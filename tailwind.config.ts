@@ -8,6 +8,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Cairo', 'system-ui', 'sans-serif'],
+        mono: ['Cairo', 'system-ui', 'sans-serif'],
+      },
       // Custom colors for strength levels
       colors: {
         strength: {

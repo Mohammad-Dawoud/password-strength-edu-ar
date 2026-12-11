@@ -12,11 +12,16 @@
  * @see https://github.com/cupslab/password_meter
  */
 
+import { foldArabicDigits } from './characters';
+
 /**
  * Most common passwords from the Xato.net corpus.
  * These passwords appeared at least 10 times in data breaches.
  * Expanded list based on CUPS Lab dictionary-passwords.
  */
+const arabicWeakPasswords = new Set(['كلمةالمرور', 'كلمة المرور', 'كلمةسر', 'مرحبا', 'اختبار', 'احبك', 'أحبك']);
+const arabicNames = new Set(['محمد', 'أحمد', 'علي', 'مريم', 'فاطمة', 'سارة', 'ليلى']);
+
 export const COMMON_PASSWORDS_EXPANDED: string[] = [
   // Top 100 most common passwords
   'password', '123456', '12345678', 'qwerty', 'abc123', 'monkey', '1234567',
@@ -234,15 +239,27 @@ export interface DictionaryMatch {
  */
 export function checkDictionaries(password: string): DictionaryMatch[] {
   const lower = password.toLowerCase();
+  const folded = foldArabicDigits(lower);
   const matches: DictionaryMatch[] = [];
   
   // Check common passwords (highest penalty)
   for (const pw of COMMON_PASSWORDS_EXPANDED) {
-    if (lower === pw || lower.includes(pw)) {
-      matches.push({ word: pw, category: 'password', penalty: 40 });
+    const matchIndex = folded.indexOf(pw);
+    if (matchIndex !== -1) {
+      matches.push({ word: lower.slice(matchIndex, matchIndex + pw.length), category: 'password', penalty: 40 });
     }
   }
   
+
+  // Small, original classroom examples, not a list of leaked credentials.
+  const arabicWord = password.replace(/^[\p{Nd}\p{P}\p{S}]+|[\p{Nd}\p{P}\p{S}]+$/gu, '');
+  if (arabicWeakPasswords.has(arabicWord)) {
+    matches.push({ word: arabicWord, category: 'password', penalty: 40 });
+  }
+  if (arabicNames.has(arabicWord)) {
+    matches.push({ word: arabicWord, category: 'name', penalty: 15 });
+  }
+
   // Check common names (medium-high penalty)
   for (const name of COMMON_NAMES) {
     if (name.length >= 4 && lower.includes(name)) {
@@ -289,11 +306,11 @@ export function checkDictionaries(password: string): DictionaryMatch[] {
  */
 export function getCategoryLabel(category: DictionaryMatch['category']): string {
   switch (category) {
-    case 'password': return 'Common Password';
-    case 'english': return 'Dictionary Word';
-    case 'name': return 'Common Name';
-    case 'phrase': return 'Common Phrase';
-    case 'pet': return 'Pet Name';
-    default: return 'Dictionary Match';
+    case 'password': return 'كلمة مرور شائعة';
+    case 'english': return 'كلمة شائعة من القاموس';
+    case 'name': return 'اسم شائع';
+    case 'phrase': return 'عبارة شائعة';
+    case 'pet': return 'اسم حيوان أليف شائع';
+    default: return 'مطابقة من القاموس';
   }
 }

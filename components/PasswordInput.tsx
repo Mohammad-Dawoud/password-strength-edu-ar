@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useId } from 'react';
-import { SAMPLE_PASSWORDS } from '@/utils/constants';
+import { FICTIONAL_PASSWORD_WARNING, SAMPLE_PASSWORDS } from '@/utils/constants';
 
 interface PasswordInputProps {
   password: string;
@@ -29,7 +29,7 @@ export default function PasswordInput({
   const passwordId = useId();
 
   const inputClasses = `
-    w-full rounded-lg border-2 transition-all
+    min-w-0 flex-1 rounded-lg border-2 text-start transition-all
     ${presenterMode ? 'p-4 text-presenter-base' : 'p-3 text-lg'}
     ${highContrast
       ? 'bg-black text-white border-white focus:border-blue-400'
@@ -56,29 +56,31 @@ export default function PasswordInput({
       {/* Password Input */}
       <div>
         <label htmlFor={passwordId} className={labelClasses}>
-          Test Password
+          كلمة مرور تجريبية
         </label>
-        <div className="relative">
+        <div className="flex flex-wrap items-stretch gap-2">
           <input
             id={passwordId}
+            dir="auto"
+            autoCapitalize="none"
             type={showPassword ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Type a test password..."
+            placeholder="اكتب كلمة مرور خيالية"
             className={inputClasses}
             aria-describedby={`${passwordId}-help`}
             autoComplete="off"
             spellCheck="false"
           />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
+          <div className="flex shrink-0 gap-1">
             {/* Show/Hide Toggle */}
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               className={buttonClasses}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
             >
-              {showPassword ? 'Hide' : 'Show'}
+              {showPassword ? 'إخفاء' : 'إظهار'}
             </button>
             {/* Clear Button */}
             {password && (
@@ -86,9 +88,9 @@ export default function PasswordInput({
                 type="button"
                 onClick={() => setPassword('')}
                 className={buttonClasses}
-                aria-label="Clear password"
+                aria-label="مسح كلمة المرور"
               >
-                Clear
+                مسح
               </button>
             )}
           </div>
@@ -99,7 +101,7 @@ export default function PasswordInput({
             highContrast ? 'text-gray-300' : 'text-gray-500'
           }`}
         >
-          This is for testing only — don&apos;t enter a real password you use.
+          {FICTIONAL_PASSWORD_WARNING}
         </p>
       </div>
 
@@ -108,14 +110,15 @@ export default function PasswordInput({
         <div className="relative flex-1">
           <button
             type="button"
+            id={`${passwordId}-samples`}
             onClick={() => setShowSamples(!showSamples)}
-            className={`${buttonClasses} w-full text-left flex justify-between items-center`}
+            className={`${buttonClasses} w-full text-start flex justify-between items-center`}
             aria-expanded={showSamples}
             aria-haspopup="listbox"
           >
-            <span>Sample passwords</span>
+            <span>أمثلة لكلمات المرور</span>
             <span className={`transition-transform ${showSamples ? 'rotate-180' : ''}`}>
-              ▼
+              <span aria-hidden="true">▼</span>
             </span>
           </button>
 
@@ -124,7 +127,13 @@ export default function PasswordInput({
               className={`absolute z-10 w-full mt-1 rounded-lg shadow-lg border-2 max-h-64 overflow-y-auto
                 ${highContrast ? 'bg-gray-900 border-white' : 'bg-white border-gray-200'}`}
               role="listbox"
-              aria-label="Sample passwords"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setShowSamples(false);
+                  document.getElementById(`${passwordId}-samples`)?.focus();
+                }
+              }}
+              aria-label="أمثلة لكلمات المرور"
             >
               {SAMPLE_PASSWORDS.map((sample, index) => (
                 <li key={index}>
@@ -134,14 +143,15 @@ export default function PasswordInput({
                       setPassword(sample.value);
                       setShowSamples(false);
                     }}
-                    className={`w-full text-left px-4 py-3 transition-colors
+                    className={`w-full text-start px-4 py-3 transition-colors
                       ${presenterMode ? 'text-presenter-sm' : 'text-sm'}
                       ${highContrast
                         ? 'hover:bg-gray-800 text-white'
                         : 'hover:bg-gray-100 text-gray-700'}`}
                     role="option"
+                    aria-selected={password === sample.value}
                   >
-                    {sample.label}
+                    {sample.label} · <bdi dir="auto">{sample.value}</bdi>
                   </button>
                 </li>
               ))}
@@ -156,7 +166,7 @@ export default function PasswordInput({
             className={`${buttonClasses} flex items-center gap-2`}
             aria-haspopup="dialog"
           >
-            <span>Passphrase</span>
+            <span>مولّد عبارات المرور</span>
           </button>
         )}
       </div>

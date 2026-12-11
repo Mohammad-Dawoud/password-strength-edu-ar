@@ -18,10 +18,10 @@ export default function SpeakerNotes({
   const [activeSection, setActiveSection] = useState<string | null>('intro');
 
   const sections = [
-    { id: 'intro', label: 'Introduction', content: SPEAKER_NOTES.intro },
-    { id: 'meter', label: 'Using the Meter', content: SPEAKER_NOTES.meter },
-    { id: 'challenge', label: 'Challenge Game', content: SPEAKER_NOTES.challenge },
-    { id: 'tips', label: 'Closing Tips', content: SPEAKER_NOTES.tips },
+    { id: 'intro', label: 'المقدمة', content: SPEAKER_NOTES.intro },
+    { id: 'meter', label: 'استخدام المقياس', content: SPEAKER_NOTES.meter },
+    { id: 'challenge', label: 'تحدي كلمات المرور', content: SPEAKER_NOTES.challenge },
+    { id: 'tips', label: 'نصائح ختامية', content: SPEAKER_NOTES.tips },
   ];
 
   const textClasses = highContrast ? 'text-white' : 'text-gray-900';
@@ -34,8 +34,9 @@ export default function SpeakerNotes({
           ? 'bg-gray-900 border-2 border-yellow-500'
           : 'bg-yellow-50 border-2 border-yellow-300'
       }`}
+      id="speaker-notes"
       role="complementary"
-      aria-label="Speaker notes"
+      aria-label="ملاحظات مقدّم العرض"
     >
       <div
         className={`p-3 ${
@@ -47,7 +48,7 @@ export default function SpeakerNotes({
             presenterMode ? 'text-presenter-base' : 'text-base'
           }`}
         >
-          Speaker Notes (only you can see these)
+          ملاحظات مقدّم العرض
         </h3>
       </div>
 

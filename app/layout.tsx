@@ -1,8 +1,8 @@
 import './globals.css'
 
 export const metadata = {
-  title: 'Password Strength Meter',
-  description: 'Interactive password strength checker with educational tips',
+  title: 'مختبر كلمات المرور',
+  description: 'معرض التكنولوجيا المدرسي. جرّب أمثلة خيالية وتعرّف على قوة كلمات المرور وكيفية تحسينها.',
 }
 
 export default function RootLayout({
@@ -11,7 +11,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="ar" dir="rtl">
       <body suppressHydrationWarning>{children}</body>
     </html>
   )

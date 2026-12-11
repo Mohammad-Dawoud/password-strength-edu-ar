@@ -1,6 +1,7 @@
 'use client';
 
 import { StrengthResult } from '@/utils/scoring';
+import { STRENGTH_LABELS } from '@/utils/constants';
 
 interface StrengthBarProps {
   result: StrengthResult;
@@ -33,7 +34,7 @@ export default function StrengthBar({
     <div className="space-y-3">
       {/* Score and Label */}
       <div className="flex justify-between items-baseline">
-        <div>
+        <div dir="ltr" className="shrink-0">
           <span
             className={`font-bold ${textClasses} ${
               presenterMode ? 'text-presenter-xl' : 'text-3xl'
@@ -44,7 +45,7 @@ export default function StrengthBar({
           <span
             className={`${mutedClasses} ${
               presenterMode ? 'text-presenter-sm' : 'text-sm'
-            } ml-1`}
+            } ms-1`}
           >
             / 100
           </span>
@@ -68,27 +69,23 @@ export default function StrengthBar({
         aria-valuenow={result.score}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`Password strength: ${result.score} out of 100, ${result.label}`}
+        aria-label={`قوة كلمة المرور ${result.score} من 100، ${result.label}`}
       >
         <div
           className={`h-full transition-all duration-500 ease-out ${getBarColor(
             result.score
           )} ${result.score > 0 ? 'animate-strength' : ''}`}
-          style={{ width: `${result.score}%` }}
+          style={{ inlineSize: `${result.score}%` }}
         />
       </div>
 
       {/* Text label below bar for accessibility */}
       <div
-        className={`flex justify-between ${
+        className={`flex flex-wrap justify-between gap-x-2 gap-y-1 ${
           presenterMode ? 'text-presenter-sm' : 'text-xs'
         } ${mutedClasses}`}
       >
-        <span>Very weak</span>
-        <span>Weak</span>
-        <span>OK</span>
-        <span>Strong</span>
-        <span>Very strong</span>
+        {STRENGTH_LABELS.map((label) => <span key={label}>{label}</span>)}
       </div>
 
       {/* Crack Time Estimate */}
@@ -105,7 +102,7 @@ export default function StrengthBar({
               presenterMode ? 'text-sm' : 'text-xs'
             }`}
           >
-            Estimated crack time
+            الزمن التقديري للتخمين
           </p>
           <p
             className={`font-mono font-bold ${textClasses} ${
@@ -113,6 +110,9 @@ export default function StrengthBar({
             }`}
           >
             {result.crackTimeCategory}
+          </p>
+          <p className={`mt-1 text-xs ${mutedClasses}`}>
+            تقدير تعليمي مبني على درجة المقياس. قد يختلف زمن التخمين الفعلي كثيرًا.
           </p>
         </div>
       )}

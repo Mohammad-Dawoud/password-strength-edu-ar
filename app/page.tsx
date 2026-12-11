@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, type KeyboardEvent } from 'react';
+import { FICTIONAL_PASSWORD_WARNING } from '@/utils/constants';
 import PasswordMeterCompact from '@/components/PasswordMeterCompact';
 import PresenterMode from '@/components/PresenterMode';
 import ChallengeGame from '@/components/ChallengeGame';
@@ -20,14 +21,45 @@ export default function Home() {
   // Active tab for navigation
   const [activeTab, setActiveTab] = useState<'meter' | 'challenge'>('meter');
 
-  // Toggle fullscreen
-  const toggleFullscreen = useCallback(() => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen();
-      setIsFullscreen(false);
+  const handleTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    let nextTab: typeof activeTab;
+    switch (event.key) {
+      case 'Home':
+        nextTab = 'meter';
+        break;
+      case 'End':
+        nextTab = 'challenge';
+        break;
+      case 'ArrowLeft':
+      case 'ArrowRight':
+        nextTab = activeTab === 'meter' ? 'challenge' : 'meter';
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    setActiveTab(nextTab);
+    document.getElementById(`${nextTab}-tab`)?.focus();
+  };
+
+  const [fullscreenError, setFullscreenError] = useState(false);
+
+  useEffect(() => {
+    const updateFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', updateFullscreen);
+    return () => document.removeEventListener('fullscreenchange', updateFullscreen);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    setFullscreenError(false);
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      setFullscreenError(true);
     }
   }, []);
 
@@ -50,7 +82,7 @@ export default function Home() {
 
   return (
     <div className={containerClasses}>
-      <div className="max-w-3xl mx-auto px-4 py-4 flex flex-col h-full">
+      <div className="w-full max-w-3xl mx-auto px-4 py-4 flex flex-col h-full">
         {/* Compact Header */}
         <header className="text-center mb-3 flex-shrink-0">
           <h1
@@ -58,14 +90,14 @@ export default function Home() {
               presenterMode ? 'text-presenter-xl' : 'text-2xl'
             }`}
           >
-            Password Strength Meter
+            مختبر كلمات المرور
           </h1>
           <p
             className={`${mutedTextClasses} ${
               presenterMode ? 'text-presenter-sm' : 'text-sm'
             }`}
           >
-            Privacy Day Workshop Demo
+            معرض التكنولوجيا المدرسي
           </p>
         </header>
 
@@ -78,11 +110,11 @@ export default function Home() {
           } ${presenterMode ? 'text-sm' : 'text-xs'}`}
           role="alert"
         >
-          <strong>Privacy First:</strong> Runs entirely in your browser. No data sent anywhere.
-          <span className="ml-2 opacity-75">Don&apos;t use real passwords!</span>
+          <strong>{FICTIONAL_PASSWORD_WARNING}</strong>
+          <p className="mt-1">يُحسب مستوى القوة في هذا المتصفح. لا تُحفَظ مدخلاتك ولا تُرسل خارج التطبيق.</p>
         </div>
 
-        {/* Presenter Controls - Collapsed by default */}
+        {/* Presenter controls */}
         <div className="flex-shrink-0 mb-3">
           <PresenterMode
             presenterMode={presenterMode}
@@ -94,6 +126,7 @@ export default function Home() {
             showNotes={showNotes}
             setShowNotes={setShowNotes}
           />
+          {fullscreenError && <p role="alert" className={`mt-2 text-sm ${textClasses}`}>يتعذّر فتح ملء الشاشة في هذا المتصفح.</p>}
         </div>
 
         {/* Speaker Notes Panel */}
@@ -107,10 +140,13 @@ export default function Home() {
         )}
 
         {/* Tab Navigation - Compact */}
-        <div className="flex gap-2 mb-3 flex-shrink-0 w-full" role="tablist">
+        <div className="flex gap-2 mb-3 flex-shrink-0 w-full" role="tablist" aria-label="أقسام المختبر" onKeyDown={handleTabKey}>
           <button
             role="tab"
+            id="meter-tab"
+            aria-controls="meter-panel"
             aria-selected={activeTab === 'meter'}
+            tabIndex={activeTab === 'meter' ? 0 : -1}
             onClick={() => setActiveTab('meter')}
             className={`flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium transition-all text-sm ${
               activeTab === 'meter'
@@ -122,11 +158,14 @@ export default function Home() {
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
             }`}
           >
-            Password Meter
+            مقياس قوة كلمة المرور
           </button>
           <button
             role="tab"
+            id="challenge-tab"
+            aria-controls="challenge-panel"
             aria-selected={activeTab === 'challenge'}
+            tabIndex={activeTab === 'challenge' ? 0 : -1}
             onClick={() => setActiveTab('challenge')}
             className={`flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium transition-all text-sm ${
               activeTab === 'challenge'
@@ -138,43 +177,49 @@ export default function Home() {
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
             }`}
           >
-            Challenge
+            تحدي كلمات المرور
           </button>
         </div>
 
         {/* Main Content - Fills remaining space */}
         <main className="flex-1 min-h-0">
-          {activeTab === 'meter' && (
-            <div className={cardClasses}>
-              <PasswordMeterCompact
-                presenterMode={presenterMode}
-                highContrast={highContrast}
-              />
-            </div>
-          )}
-
-          {activeTab === 'challenge' && (
-            <div className={cardClasses}>
-              <ChallengeGame
-                presenterMode={presenterMode}
-                highContrast={highContrast}
-              />
-            </div>
-          )}
+          <div
+            className={cardClasses}
+            role="tabpanel"
+            id="meter-panel"
+            aria-labelledby="meter-tab"
+            hidden={activeTab !== 'meter'}
+          >
+            {activeTab === 'meter' && (
+              <PasswordMeterCompact presenterMode={presenterMode} highContrast={highContrast} />
+            )}
+          </div>
+          <div
+            className={cardClasses}
+            role="tabpanel"
+            id="challenge-panel"
+            aria-labelledby="challenge-tab"
+            hidden={activeTab !== 'challenge'}
+          >
+            {activeTab === 'challenge' && (
+              <ChallengeGame presenterMode={presenterMode} highContrast={highContrast} />
+            )}
+          </div>
         </main>
 
         {/* Compact Footer */}
         <footer
           className={`mt-2 text-center flex-shrink-0 ${mutedTextClasses} text-xs`}
         >
-          Use a password manager + enable MFA! •{' '}
+          استخدم مدير كلمات المرور وفعّل التحقق بخطوتين.{' '}
+          <span lang="en" dir="ltr">Password Security Lab</span>{' • '}
           <a
             href="https://github.com/baktistr/password-strength-demo"
             target="_blank"
             rel="noopener noreferrer"
             className={`underline ${highContrast ? 'text-blue-400' : 'text-blue-600'}`}
           >
-            GitHub
+            المشروع الأصلي على <span lang="en" dir="ltr">GitHub</span> <bdi dir="ltr">(baktistr)</bdi>
           </a>
         </footer>
       </div>

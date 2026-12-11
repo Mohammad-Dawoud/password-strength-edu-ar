@@ -52,7 +52,7 @@ export default function PasswordMeter({
               presenterMode ? 'text-presenter-lg' : 'text-xl'
             }`}
           >
-            Test a Password
+            جرّب كلمة مرور
           </h2>
           <PasswordInput
             password={password}
@@ -70,20 +70,20 @@ export default function PasswordMeter({
             aria-expanded={showPassphraseMode}
             aria-controls="passphrase-section"
           >
-            {showPassphraseMode ? '[x] ' : '[ ] '}Passphrase Mode
+            {showPassphraseMode ? '[x] ' : '[ ] '}مولّد عبارات المرور
           </button>
           <span
             className={`${highContrast ? 'text-gray-400' : 'text-gray-500'} ${
               presenterMode ? 'text-sm' : 'text-xs'
             }`}
           >
-            Try word-based passwords
+            جرّب عبارة مؤلّفة من عدّة كلمات
           </span>
         </div>
 
         {/* Passphrase Mode Panel */}
         {showPassphraseMode && (
-          <section id="passphrase-section" aria-labelledby="passphrase-title">
+          <section id="passphrase-section" aria-label="مولّد عبارات المرور">
             <PassphraseMode
               setPassword={setPassword}
               presenterMode={presenterMode}
@@ -100,7 +100,7 @@ export default function PasswordMeter({
               presenterMode ? 'text-presenter-lg' : 'text-xl'
             }`}
           >
-            Strength Score
+            درجة قوة كلمة المرور
           </h2>
           <StrengthBar
             result={strengthResult}
@@ -113,7 +113,7 @@ export default function PasswordMeter({
       {/* Right Column - Checklist and Tips */}
       <div className="space-y-8">
         {/* Checklist */}
-        <section aria-labelledby="checklist-section">
+        <section aria-label="معايير قوة كلمة المرور">
           <Checklist
             result={strengthResult}
             presenterMode={presenterMode}
@@ -122,7 +122,7 @@ export default function PasswordMeter({
         </section>
 
         {/* Tips */}
-        <section aria-labelledby="tips-section">
+        <section aria-label="نصائح لتحسين كلمة المرور">
           <Tips
             result={strengthResult}
             presenterMode={presenterMode}

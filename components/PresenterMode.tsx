@@ -45,15 +45,15 @@ export default function PresenterMode({
           : 'bg-gray-100 border border-gray-200'
       }`}
     >
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+      <div role="group" aria-label="وضع العرض" className="flex flex-wrap items-center gap-2 sm:gap-3">
         {/* Presenter Mode Toggle */}
         <button
           onClick={() => setPresenterMode(!presenterMode)}
           className={buttonClasses(presenterMode)}
           aria-pressed={presenterMode}
-          aria-label={presenterMode ? 'Disable presenter mode' : 'Enable presenter mode'}
+          aria-label={presenterMode ? 'إيقاف تكبير النص' : 'تكبير النص'}
         >
-          Big Text
+          تكبير النص
         </button>
 
         {/* High Contrast Toggle */}
@@ -61,9 +61,9 @@ export default function PresenterMode({
           onClick={() => setHighContrast(!highContrast)}
           className={buttonClasses(highContrast)}
           aria-pressed={highContrast}
-          aria-label={highContrast ? 'Disable high contrast' : 'Enable high contrast'}
+          aria-label={highContrast ? 'إيقاف التباين العالي' : 'تشغيل التباين العالي'}
         >
-          High Contrast
+          تباين عالٍ
         </button>
 
         {/* Fullscreen Toggle */}
@@ -71,9 +71,17 @@ export default function PresenterMode({
           onClick={toggleFullscreen}
           className={buttonClasses(isFullscreen)}
           aria-pressed={isFullscreen}
-          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+          aria-label={isFullscreen ? 'إنهاء ملء الشاشة' : 'تشغيل ملء الشاشة'}
         >
-          {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+          {isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
+        </button>
+        <button
+          onClick={() => setShowNotes(!showNotes)}
+          className={buttonClasses(showNotes)}
+          aria-expanded={showNotes}
+          aria-controls="speaker-notes"
+        >
+          ملاحظات مقدّم العرض
         </button>
       </div>
     </div>

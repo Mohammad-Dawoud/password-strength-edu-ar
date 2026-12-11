@@ -1,7 +1,10 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { getCharacterCount } from '@/utils/characters';
 import {
+  ARABIC_PASSPHRASE_WORDS,
+  FICTIONAL_PASSWORD_WARNING,
   PASSPHRASE_ADJECTIVES,
   PASSPHRASE_NOUNS,
   PASSPHRASE_VERBS,
@@ -23,6 +26,7 @@ export default function PassphraseMode({
   highContrast,
 }: PassphraseModeProps) {
   const [examplePassphrase, setExamplePassphrase] = useState<string>('');
+  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
   const [wordCount, setWordCount] = useState(4);
   const [separator, setSeparator] = useState('-');
 
@@ -56,6 +60,11 @@ export default function PassphraseMode({
     const capitalize = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 
     for (let i = 0; i < wordCount; i++) {
+      if (language === 'ar') {
+        words.push(random(ARABIC_PASSPHRASE_WORDS));
+        continue;
+      }
+
       // Alternate between adjectives, nouns, and verbs for variety
       const wordType = i % 3;
       if (wordType === 0) {
@@ -69,7 +78,7 @@ export default function PassphraseMode({
 
     const passphrase = words.join(separator);
     setExamplePassphrase(passphrase);
-  }, [wordCount, separator]);
+  }, [language, wordCount, separator]);
 
   // Use the generated passphrase
   const usePassphrase = useCallback(() => {
@@ -91,34 +100,47 @@ export default function PassphraseMode({
           presenterMode ? 'text-presenter-lg' : 'text-lg'
         }`}
       >
-        Passphrase Mode
+        عبارة مرور من عدّة كلمات
       </h3>
 
       <p className={`mb-4 ${mutedClasses} ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
-        Passphrases use multiple random words — they&apos;re easier to remember
-        and very strong due to their length. Example: &quot;correct-horse-battery-staple&quot;
+        اختر عدّة كلمات غير مترابطة لتكوين عبارة طويلة يسهل تذكّرها. جرّب مثالًا بالعربية أو الإنجليزية.
       </p>
 
       {/* Controls */}
       <div className="flex flex-wrap gap-4 mb-4">
+        <label className="flex flex-col gap-1">
+          <span className={mutedClasses}>لغة العبارة</span>
+          <select
+            value={language}
+            onChange={(event) => {
+              setLanguage(event.target.value === 'ar' ? 'ar' : 'en');
+              setExamplePassphrase('');
+            }}
+            className={selectClasses}
+          >
+            <option value="ar">العربية</option>
+            <option value="en">الإنجليزية</option>
+          </select>
+        </label>
         <div>
           <label
             className={`block mb-1 ${mutedClasses} ${
               presenterMode ? 'text-sm' : 'text-xs'
             }`}
           >
-            Words:
+            عدد الكلمات
           </label>
           <select
             value={wordCount}
             onChange={(e) => setWordCount(Number(e.target.value))}
             className={selectClasses}
-            aria-label="Number of words in passphrase"
+            aria-label="عدد كلمات عبارة المرور"
           >
-            <option value={3}>3 words</option>
-            <option value={4}>4 words</option>
-            <option value={5}>5 words</option>
-            <option value={6}>6 words</option>
+            <option value={3}>3 كلمات</option>
+            <option value={4}>4 كلمات</option>
+            <option value={5}>5 كلمات</option>
+            <option value={6}>6 كلمات</option>
           </select>
         </div>
 
@@ -128,18 +150,18 @@ export default function PassphraseMode({
               presenterMode ? 'text-sm' : 'text-xs'
             }`}
           >
-            Separator:
+            الفاصل
           </label>
           <select
             value={separator}
             onChange={(e) => setSeparator(e.target.value)}
             className={selectClasses}
-            aria-label="Word separator"
+            aria-label="الفاصل بين الكلمات"
           >
-            <option value="-">Hyphen (-)</option>
-            <option value="_">Underscore (_)</option>
-            <option value=".">Period (.)</option>
-            <option value=" ">Space</option>
+            <option value="-">شرطة (-)</option>
+            <option value="_">شرطة سفلية (_)</option>
+            <option value=".">نقطة (.)</option>
+            <option value=" ">مسافة</option>
           </select>
         </div>
 
@@ -147,9 +169,9 @@ export default function PassphraseMode({
           <button
             onClick={generatePassphrase}
             className={buttonClasses}
-            aria-label="Generate new example passphrase"
+            aria-label="توليد عبارة مرور تجريبية"
           >
-            Generate Example
+            ولّد مثالًا
           </button>
         </div>
       </div>
@@ -168,16 +190,16 @@ export default function PassphraseMode({
               presenterMode ? 'text-presenter-base' : 'text-lg'
             } break-all`}
           >
-            {examplePassphrase}
+            <bdi dir="auto">{examplePassphrase}</bdi>
           </p>
           <p className={`mt-2 ${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'}`}>
-            Length: {examplePassphrase.length} characters
+            الطول {getCharacterCount(examplePassphrase)} محرفًا
           </p>
           <button
             onClick={usePassphrase}
             className={`mt-3 ${buttonClasses}`}
           >
-            Test This Passphrase
+            جرّب هذه العبارة
           </button>
         </div>
       )}
@@ -190,8 +212,7 @@ export default function PassphraseMode({
             : 'bg-yellow-50 text-yellow-800 border border-yellow-200'
         } ${presenterMode ? 'text-sm' : 'text-xs'}`}
       >
-        <strong>Example only!</strong> Don&apos;t use generated examples as
-        real passwords. Use a password manager to generate truly random passphrases.
+        <strong>{FICTIONAL_PASSWORD_WARNING}</strong> استخدم مدير كلمات المرور لإنشاء عبارة لحساب حقيقي.
       </p>
     </div>
   );

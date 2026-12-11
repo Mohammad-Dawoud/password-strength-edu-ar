@@ -2,6 +2,8 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { CHALLENGE_PASSWORDS_POOL } from '@/utils/constants';
+import { getCharacterCount } from '@/utils/characters';
+import { calculateStrength } from '@/utils/scoring';
 
 interface ChallengeGameProps {
   presenterMode: boolean;
@@ -45,12 +47,16 @@ export default function ChallengeGame({
   // Randomly select 4 passwords and sort by score for ranking
   // Handle ties: passwords with same score share the same valid rank range
   const rankedPasswords: RankedPassword[] = useMemo(() => {
-    const selected = selectRandom(CHALLENGE_PASSWORDS_POOL, 4);
+    const selected = selectRandom(CHALLENGE_PASSWORDS_POOL, 4).map((example) => ({
+      ...example,
+      score: calculateStrength(example.password).score,
+    }));
     const sorted = [...selected].sort((a, b) => {
       // Primary: score (higher is better)
       if (b.score !== a.score) return b.score - a.score;
       // Secondary: length (longer passwords are generally stronger)
-      if (b.password.length !== a.password.length) return b.password.length - a.password.length;
+      const lengthDifference = getCharacterCount(b.password) - getCharacterCount(a.password);
+      if (lengthDifference !== 0) return lengthDifference;
       // Tertiary: alphabetical for consistent ordering
       return a.password.localeCompare(b.password);
     });
@@ -137,7 +143,7 @@ export default function ChallengeGame({
   `;
 
   const buttonClasses = (active: boolean, correct?: boolean) => `
-    w-10 h-10 rounded-full font-bold transition-all
+    w-10 h-10 shrink-0 rounded-full font-bold transition-all
     ${presenterMode ? 'text-lg' : 'text-sm'}
     ${revealed && correct !== undefined
       ? correct
@@ -153,7 +159,7 @@ export default function ChallengeGame({
   `;
 
   // Find the strongest password for the takeaway message
-  const strongestPassword = rankedPasswords.find((pw) => pw.actualRank === 1);
+  const strongestPasswords = rankedPasswords.filter((pw) => pw.tiedRanks.includes(1));
 
   return (
     <div className="space-y-6">
@@ -163,10 +169,10 @@ export default function ChallengeGame({
             presenterMode ? 'text-presenter-xl' : 'text-2xl'
           }`}
         >
-          Rank These Passwords!
+          تحدي كلمات المرور
         </h2>
         <p className={`${mutedClasses} ${presenterMode ? 'text-presenter-sm' : 'text-base'}`}>
-          Which password is strongest? Rank them 1 (strongest) to 4 (weakest)
+          أيّها أقوى؟ رتّب الأمثلة من 1 للأقوى إلى 4 للأضعف.
         </p>
       </div>
 
@@ -177,7 +183,7 @@ export default function ChallengeGame({
             key={`${roundKey}-${index}`}
             className={`${cardClasses} ${
               revealed
-                ? pw.actualRank === 1
+                ? pw.tiedRanks.includes(1)
                   ? highContrast
                     ? 'border-green-500 bg-green-900/30'
                     : 'border-green-500 bg-green-50'
@@ -191,13 +197,13 @@ export default function ChallengeGame({
                 presenterMode ? 'text-presenter-base' : 'text-lg'
               }`}
             >
-              {pw.password}
+              <bdi dir="auto">{pw.password}</bdi>
             </p>
 
             {/* Rank buttons */}
-            <div className="flex gap-2 mb-3">
-              <span className={`${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'} mr-2`}>
-                Your rank:
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className={`${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'} me-2`}>
+                ترتيبك
               </span>
               {[1, 2, 3, 4].map((rank) => {
                 const isSelected = selectedRanks[index] === rank;
@@ -214,7 +220,7 @@ export default function ChallengeGame({
                       isSelected,
                       revealed ? (isCorrect ? true : isWrong ? false : undefined) : undefined
                     )}
-                    aria-label={`Rank ${rank}${isSelected ? ' (selected)' : ''}`}
+                    aria-label={`المركز ${rank}${isSelected ? ' (مختار)' : ''}`}
                     aria-pressed={isSelected}
                   >
                     {rank}
@@ -234,9 +240,9 @@ export default function ChallengeGame({
               >
                 <p className={`font-medium ${textClasses} ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
                   {pw.tiedRanks.length > 1 ? (
-                    <>Rank: <strong>#{pw.tiedRanks.join(' or #')}</strong> (tied, Score: {pw.score}/100)</>
+                    <>تعادل في المراكز <strong>{pw.tiedRanks.join(' أو ')}</strong> · الدرجة <bdi dir="ltr">{pw.score}/100</bdi></>
                   ) : (
-                    <>Actual Rank: <strong>#{pw.actualRank}</strong> (Score: {pw.score}/100)</>
+                    <>المركز <strong>{pw.actualRank}</strong> · الدرجة <bdi dir="ltr">{pw.score}/100</bdi></>
                   )}
                 </p>
                 <p className={`mt-1 ${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'}`}>
@@ -259,7 +265,7 @@ export default function ChallengeGame({
                 ? 'bg-green-600 text-white hover:bg-green-500 border-2 border-green-400'
                 : 'bg-green-600 text-white hover:bg-green-700'}`}
           >
-            Reveal Answers!
+            اكشف الإجابات
           </button>
         ) : (
           <button
@@ -270,13 +276,13 @@ export default function ChallengeGame({
                 ? 'bg-blue-600 text-white hover:bg-blue-500 border-2 border-blue-400'
                 : 'bg-blue-600 text-white hover:bg-blue-700'}`}
           >
-            New Round
+            جولة جديدة
           </button>
         )}
       </div>
 
       {/* Key takeaway after reveal */}
-      {revealed && strongestPassword && (
+      {revealed && strongestPasswords.length > 0 && (
         <div
           className={`p-6 rounded-lg ${
             highContrast
@@ -289,15 +295,14 @@ export default function ChallengeGame({
               presenterMode ? 'text-presenter-lg' : 'text-xl'
             }`}
           >
-            Key Takeaway
+            ماذا نتعلّم؟
           </h3>
           <p className={`${mutedClasses} ${presenterMode ? 'text-presenter-sm' : 'text-base'}`}>
-            The winner is <strong className="font-mono">{strongestPassword.password}</strong> with
-            a score of <strong>{strongestPassword.score}/100</strong>. {strongestPassword.explanation}
+            {strongestPasswords.length === 1 ? 'أقوى مثال في الجولة' : 'أقوى أمثلة الجولة متعادلة'} بدرجة{' '}
+            <bdi dir="ltr">{strongestPasswords[0].score}/100</bdi>.
           </p>
           <p className={`mt-3 ${mutedClasses} ${presenterMode ? 'text-presenter-sm' : 'text-base'}`}>
-            <strong>Remember:</strong> Length beats complexity. A long passphrase
-            is both easier to remember AND more secure than a short complex password.
+            <strong>تذكّر</strong> العبارة الطويلة من كلمات غير مترابطة قد تكون أسهل تذكّرًا وأصعب تخمينًا من كلمة قصيرة كثيرة الرموز.
           </p>
         </div>
       )}
