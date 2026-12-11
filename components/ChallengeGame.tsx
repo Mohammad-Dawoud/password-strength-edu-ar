@@ -41,8 +41,8 @@ export default function ChallengeGame({
   const [selectedRanks, setSelectedRanks] = useState<{ [key: number]: number }>({});
   const [roundKey, setRoundKey] = useState(0); // Used to trigger new random selection
 
-  const textClasses = highContrast ? 'text-white' : 'text-gray-900';
-  const mutedClasses = highContrast ? 'text-gray-300' : 'text-gray-600';
+  const textClasses = highContrast ? 'text-white' : 'lab-text';
+  const mutedClasses = highContrast ? 'text-gray-300' : 'lab-muted';
 
   // Randomly select 4 passwords and sort by score for ranking
   // Handle ties: passwords with same score share the same valid rank range
@@ -139,7 +139,7 @@ export default function ChallengeGame({
     p-4 rounded-lg transition-all
     ${highContrast
       ? 'bg-gray-800 border-2 border-gray-600'
-      : 'bg-white border-2 border-gray-200'}
+      : 'lab-challenge-card'}
   `;
 
   const buttonClasses = (active: boolean, correct?: boolean) => `
@@ -152,10 +152,10 @@ export default function ChallengeGame({
       : active
         ? highContrast
           ? 'bg-blue-500 text-white'
-          : 'bg-blue-600 text-white'
+          : 'lab-primary'
         : highContrast
           ? 'bg-gray-700 text-white hover:bg-gray-600'
-          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}
+          : 'lab-surface'}
   `;
 
   // Find the strongest password for the takeaway message
@@ -186,7 +186,7 @@ export default function ChallengeGame({
                 ? pw.tiedRanks.includes(1)
                   ? highContrast
                     ? 'border-green-500 bg-green-900/30'
-                    : 'border-green-500 bg-green-50'
+                    : 'lab-winning-card'
                   : ''
                 : ''
             }`}
@@ -235,7 +235,7 @@ export default function ChallengeGame({
                 className={`p-3 rounded ${
                   highContrast
                     ? 'bg-gray-900 border border-gray-700'
-                    : 'bg-gray-50 border border-gray-200'
+                    : 'lab-surface'
                 }`}
               >
                 <p className={`font-medium ${textClasses} ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
@@ -263,7 +263,7 @@ export default function ChallengeGame({
               ${presenterMode ? 'text-presenter-base' : 'text-lg'}
               ${highContrast
                 ? 'bg-green-600 text-white hover:bg-green-500 border-2 border-green-400'
-                : 'bg-green-600 text-white hover:bg-green-700'}`}
+                : 'lab-primary'}`}
           >
             اكشف الإجابات
           </button>
@@ -274,7 +274,7 @@ export default function ChallengeGame({
               ${presenterMode ? 'text-presenter-base' : 'text-lg'}
               ${highContrast
                 ? 'bg-blue-600 text-white hover:bg-blue-500 border-2 border-blue-400'
-                : 'bg-blue-600 text-white hover:bg-blue-700'}`}
+                : 'lab-primary'}`}
           >
             جولة جديدة
           </button>
@@ -286,8 +286,8 @@ export default function ChallengeGame({
         <div
           className={`p-6 rounded-lg ${
             highContrast
-              ? 'bg-purple-900/50 border-2 border-purple-400'
-              : 'bg-purple-50 border-2 border-purple-200'
+              ? 'bg-gray-900 border-2 border-gray-500'
+              : 'lab-surface'
           }`}
         >
           <h3

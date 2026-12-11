@@ -38,7 +38,7 @@ export default function PassphraseMode({
     ${presenterMode ? 'px-6 py-3 text-presenter-sm' : 'px-4 py-2 text-sm'}
     ${highContrast
       ? 'bg-purple-700 text-white hover:bg-purple-600 border border-purple-400'
-      : 'bg-purple-600 text-white hover:bg-purple-700'}
+      : 'lab-primary'}
   `;
 
   const selectClasses = `
@@ -92,7 +92,7 @@ export default function PassphraseMode({
       className={`p-4 rounded-lg ${
         highContrast
           ? 'bg-purple-900/30 border-2 border-purple-500'
-          : 'bg-purple-50 border-2 border-purple-200'
+          : 'lab-surface'
       }`}
     >
       <h3
@@ -209,7 +209,7 @@ export default function PassphraseMode({
         className={`p-3 rounded ${
           highContrast
             ? 'bg-yellow-900/50 text-yellow-100 border border-yellow-500'
-            : 'bg-yellow-50 text-yellow-800 border border-yellow-200'
+            : 'lab-surface'
         } ${presenterMode ? 'text-sm' : 'text-xs'}`}
       >
         <strong>{FICTIONAL_PASSWORD_WARNING}</strong> استخدم مدير كلمات المرور لإنشاء عبارة لحساب حقيقي.

@@ -245,7 +245,7 @@ export const PET_NAMES: string[] = [
 
 // Scoring thresholds
 export const STRENGTH_LABELS = ['ضعيفة جدًا', 'ضعيفة', 'متوسطة', 'قوية', 'قوية جدًا'] as const;
-export const FICTIONAL_PASSWORD_WARNING = 'جرّب كلمة مرور خيالية فقط. لا تدخل كلمة مرور تستخدمها في أي من حساباتك الحقيقية.';
+export const FICTIONAL_PASSWORD_WARNING = 'جرّب كلمة مرور خيالية فقط. لا تدخل كلمة مرور تستخدمها في أي حساب حقيقي.';
 
 export const SCORE_THRESHOLDS = {
   VERY_WEAK: 20,

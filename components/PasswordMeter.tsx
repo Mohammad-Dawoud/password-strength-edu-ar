@@ -102,11 +102,7 @@ export default function PasswordMeter({
           >
             درجة قوة كلمة المرور
           </h2>
-          <StrengthBar
-            result={strengthResult}
-            presenterMode={presenterMode}
-            highContrast={highContrast}
-          />
+          <StrengthBar result={strengthResult} />
         </section>
       </div>
 

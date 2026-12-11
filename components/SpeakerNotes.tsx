@@ -32,7 +32,7 @@ export default function SpeakerNotes({
       className={`mb-6 rounded-lg overflow-hidden ${
         highContrast
           ? 'bg-gray-900 border-2 border-yellow-500'
-          : 'bg-yellow-50 border-2 border-yellow-300'
+          : 'lab-challenge-card'
       }`}
       id="speaker-notes"
       role="complementary"
@@ -40,7 +40,7 @@ export default function SpeakerNotes({
     >
       <div
         className={`p-3 ${
-          highContrast ? 'bg-yellow-900/50' : 'bg-yellow-100'
+          highContrast ? 'bg-yellow-900/50' : 'lab-surface'
         }`}
       >
         <h3
@@ -53,7 +53,7 @@ export default function SpeakerNotes({
       </div>
 
       {/* Section tabs */}
-      <div className="flex flex-wrap border-b border-yellow-300/50">
+      <div className="flex flex-wrap border-b border-[var(--color-border)]">
         {sections.map((section) => (
           <button
             key={section.id}
@@ -66,10 +66,10 @@ export default function SpeakerNotes({
               activeSection === section.id
                 ? highContrast
                   ? 'bg-yellow-800 text-yellow-100 font-medium'
-                  : 'bg-yellow-200 text-yellow-900 font-medium'
+                  : 'lab-surface font-medium'
                 : highContrast
                   ? 'text-yellow-200 hover:bg-yellow-900/50'
-                  : 'text-yellow-800 hover:bg-yellow-100'
+                  : 'text-yellow-800 hover:lab-surface'
             }`}
             aria-expanded={activeSection === section.id}
             aria-controls={`notes-${section.id}`}
