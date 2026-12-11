@@ -205,8 +205,10 @@ function generateSuggestions(
       suggestions.push("تظهر هذه الكلمة في قوائم كلمات المرور الشائعة المستخدمة في هجوم القاموس.");
     } else if (pattern.type === 'common-base') {
       suggestions.push("إضافة بضعة محارف إلى كلمة شائعة لا تجعلها صعبة التخمين.");
+    } else if (pattern.type === 'dictionary-name') {
+      suggestions.push('تجنّب الأسماء والمعلومات التي يعرفها الآخرون عنك.');
     } else if (pattern.type.startsWith('dictionary-')) {
-      suggestions.push(pattern.description);
+      suggestions.push('تجنّب الكلمات المألوفة أو العبارات المتوقعة. جرّب كلمات غير مترابطة.');
     } else if (pattern.type === 'keyboard') {
       suggestions.push("تجنّب ضغط مفاتيح متجاورة على لوحة المفاتيح.");
     } else if (pattern.type === 'season-year' || pattern.type === 'month-year') {
@@ -254,7 +256,7 @@ function generateSuggestions(
 
   for (const pattern of otherPatterns) {
     if (pattern.type === 'sequential' || pattern.type === 'sequential-minor') {
-      suggestions.push("تجنّب الحروف أو الأرقام المتتالية.");
+      suggestions.push("يسهل توقع الحروف أو الأرقام المتتالية. جرّب ترتيبًا غير متوقع.");
     } else if (pattern.type === 'year-recent') {
       suggestions.push("من السهل توقع سنوات قريبة مثل 2025.");
     } else if (pattern.type === 'year') {
@@ -268,10 +270,10 @@ function generateSuggestions(
 
   // Priority 5: Character variety - CyLab style messages
   if (patterns.length === 0 || score > 40) {
-    if (!analysis.hasSymbols) {
+    if (!analysis.hasSymbols && analysis.length >= 12 && score < 75) {
       suggestions.push("يمكنك تجربة رمز مثل علامة التعجب مع الحفاظ على الطول.");
     }
-    if (!analysis.hasNumbers) {
+    if (!analysis.hasNumbers && analysis.length >= 12 && score < 75) {
       suggestions.push("يمكنك تجربة رقم بعيد عن التواريخ والتسلسلات الشائعة.");
     }
     if (!analysis.hasUncasedLetter && !analysis.hasUppercase && analysis.hasLowercase) {
@@ -443,4 +445,11 @@ export function calculateStrength(password: string): StrengthResult {
     suggestions: generateSuggestions(analysis, patterns, score),
     betterChoice,
   };
+}
+
+export function getImprovedExample(result: StrengthResult) {
+  if (!result.betterChoice) return undefined;
+  const score = calculateStrength(result.betterChoice).score;
+  if (score <= result.score) return undefined;
+  return { password: result.betterChoice, score };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { StrengthResult } from '@/utils/scoring';
+import { type StrengthResult, getImprovedExample } from '@/utils/scoring';
 
 interface TipsProps {
   result: StrengthResult;
@@ -18,14 +18,15 @@ export default function Tips({
   highContrast,
   onUseSuggestion,
 }: TipsProps) {
-  const { suggestions, betterChoice } = result;
+  const { suggestions } = result;
+  const improvement = getImprovedExample(result);
 
   const textClasses = highContrast ? 'text-white' : 'text-gray-900';
   const mutedClasses = highContrast ? 'text-gray-300' : 'text-gray-600';
 
   const handleUseSuggestion = () => {
-    if (betterChoice && onUseSuggestion) {
-      onUseSuggestion(betterChoice);
+    if (improvement && onUseSuggestion) {
+      onUseSuggestion(improvement.password);
     }
   };
 
@@ -40,7 +41,7 @@ export default function Tips({
       </h3>
 
       {/* Better Choice Suggestion */}
-      {betterChoice && (
+      {improvement && (
         <div
           className={`p-4 rounded-lg border-2 ${
             highContrast
@@ -60,10 +61,10 @@ export default function Tips({
             } ${presenterMode ? 'text-presenter-base' : 'text-base'}`}
             title="جرّب هذا المثال في المقياس"
           >
-            <bdi dir="auto">{betterChoice}</bdi>
+            <bdi dir="auto">{improvement.password}</bdi>
           </button>
           <p className={`mt-2 ${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'}`}>
-            اضغط على المثال لعرض درجته في المقياس.
+            درجة المثال في المقياس: {improvement.score} من 100.
           </p>
         </div>
       )}

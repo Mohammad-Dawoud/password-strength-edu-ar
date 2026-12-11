@@ -7,7 +7,8 @@ import Checklist from './Checklist';
 import Tips from './Tips';
 import PassphraseMode from './PassphraseMode';
 import Modal from './Modal';
-import { calculateStrength } from '@/utils/scoring';
+import { calculateStrength, getImprovedExample } from '@/utils/scoring';
+import Icon from './Icon';
 import { PATTERN_LABELS } from '@/utils/patterns';
 
 interface PasswordMeterCompactProps {
@@ -46,6 +47,7 @@ export default function PasswordMeterCompact({
   ];
   const checksPass = checks.filter(Boolean).length;
   const totalChecks = checks.length;
+  const improvement = useMemo(() => getImprovedExample(strengthResult), [strengthResult]);
 
   return (
     <div className="lab-meter">
@@ -72,7 +74,7 @@ export default function PasswordMeterCompact({
           className="lab-action"
           aria-haspopup="dialog"
         >
-          <span>معايير قوة كلمة المرور</span>
+          <span className="lab-with-icon"><Icon name="list" /> معايير قوة كلمة المرور</span>
           <span className="lab-count">
             <bdi dir="ltr">{checksPass}/{totalChecks}</bdi>
           </span>
@@ -83,7 +85,7 @@ export default function PasswordMeterCompact({
           className="lab-action"
           aria-haspopup="dialog"
         >
-          <span>نصائح</span>
+          <span className="lab-with-icon"><Icon name="bulb" /> نصائح</span>
           {strengthResult.suggestions.length > 0 && (
             <span className="lab-count">
               {strengthResult.suggestions.length}
@@ -96,7 +98,7 @@ export default function PasswordMeterCompact({
           className="lab-action"
           aria-haspopup="dialog"
         >
-          <span>أنماط كلمات المرور</span>
+          <span className="lab-with-icon"><Icon name="pattern" /> أنماط كلمات المرور</span>
           <span className="lab-count">
             {patterns.length}
           </span>
@@ -104,18 +106,18 @@ export default function PasswordMeterCompact({
       </div>
 
       {/* Better Choice Quick Preview (if available) */}
-      {strengthResult.betterChoice && strengthResult.score < 60 && (
+      {improvement && (
         <button
           type="button"
           className="lab-button w-full text-start"
-          onClick={() => setPassword(strengthResult.betterChoice!)}
+          onClick={() => setPassword(improvement.password)}
         >
           <span className="flex flex-wrap items-center justify-between gap-2">
             <span className={`${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
-              جرّب هذا المثال
+              جرّب مثالًا بدرجة {improvement.score} من 100
             </span>
             <code className={`font-mono ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
-              <bdi dir="auto">{strengthResult.betterChoice}</bdi>
+              <bdi dir="auto">{improvement.password}</bdi>
             </code>
           </span>
         </button>

@@ -1,5 +1,7 @@
 'use client';
 
+import Icon from './Icon';
+
 interface PresenterModeProps {
   presenterMode: boolean;
   setPresenterMode: (value: boolean) => void;
@@ -30,39 +32,39 @@ export default function PresenterMode({
       {/* Presenter Mode Toggle */}
       <button
         onClick={() => setPresenterMode(!presenterMode)}
-        className="lab-tool"
+        className="lab-tool lab-with-icon"
         aria-pressed={presenterMode}
         aria-label={presenterMode ? 'إيقاف تكبير النص' : 'تكبير النص'}
       >
-        تكبير النص
+        <Icon name="text" /> تكبير النص
       </button>
 
       {/* High Contrast Toggle */}
       <button
         onClick={() => setHighContrast(!highContrast)}
-        className="lab-tool"
+        className="lab-tool lab-with-icon"
         aria-pressed={highContrast}
         aria-label={highContrast ? 'إيقاف التباين العالي' : 'تشغيل التباين العالي'}
       >
-        تباين عالٍ
+        <Icon name="contrast" /> تباين عالٍ
       </button>
 
       {/* Fullscreen Toggle */}
       <button
         onClick={toggleFullscreen}
-        className="lab-tool"
+        className="lab-tool lab-with-icon"
         aria-pressed={isFullscreen}
         aria-label={isFullscreen ? 'إنهاء ملء الشاشة' : 'تشغيل ملء الشاشة'}
       >
-        {isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
+        <Icon name="fullscreen" /> {isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
       </button>
       <button
         onClick={() => setShowNotes(!showNotes)}
-        className="lab-tool"
+        className="lab-tool lab-with-icon"
         aria-expanded={showNotes}
         aria-controls="speaker-notes"
       >
-        ملاحظات مقدّم العرض
+        <Icon name="notes" /> ملاحظات مقدّم العرض
       </button>
     </div>
   );

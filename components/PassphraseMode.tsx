@@ -2,6 +2,9 @@
 
 import { useState, useCallback } from 'react';
 import { getCharacterCount } from '@/utils/characters';
+import { randomIndex } from '@/utils/random';
+import { calculateStrength } from '@/utils/scoring';
+import Icon from './Icon';
 import {
   ARABIC_PASSPHRASE_WORDS,
   FICTIONAL_PASSWORD_WARNING,
@@ -54,7 +57,7 @@ export default function PassphraseMode({
     const words: string[] = [];
 
     // Helper to get random item from array
-    const random = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+    const random = <T,>(arr: T[]): T => arr[randomIndex(arr.length)];
 
     // Helper to capitalize first letter
     const capitalize = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
@@ -133,7 +136,7 @@ export default function PassphraseMode({
           </label>
           <select
             value={wordCount}
-            onChange={(e) => setWordCount(Number(e.target.value))}
+            onChange={(e) => { setWordCount(Number(e.target.value)); setExamplePassphrase(""); }}
             className={selectClasses}
             aria-label="عدد كلمات عبارة المرور"
           >
@@ -154,7 +157,7 @@ export default function PassphraseMode({
           </label>
           <select
             value={separator}
-            onChange={(e) => setSeparator(e.target.value)}
+            onChange={(e) => { setSeparator(e.target.value); setExamplePassphrase(""); }}
             className={selectClasses}
             aria-label="الفاصل بين الكلمات"
           >
@@ -168,10 +171,10 @@ export default function PassphraseMode({
         <div className="flex items-end">
           <button
             onClick={generatePassphrase}
-            className={buttonClasses}
+            className={`lab-with-icon ${buttonClasses}`}
             aria-label="توليد عبارة مرور تجريبية"
           >
-            ولّد مثالًا
+            <Icon name="words" /> {examplePassphrase ? "أعد التوليد" : "ولّد مثالًا"}
           </button>
         </div>
       </div>
@@ -193,7 +196,7 @@ export default function PassphraseMode({
             <bdi dir="auto">{examplePassphrase}</bdi>
           </p>
           <p className={`mt-2 ${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'}`}>
-            الطول {getCharacterCount(examplePassphrase)} محرفًا
+            الطول {getCharacterCount(examplePassphrase)} محرفًا · درجة القوة <bdi dir="ltr">{calculateStrength(examplePassphrase).score}/100</bdi>
           </p>
           <button
             onClick={usePassphrase}
@@ -212,7 +215,7 @@ export default function PassphraseMode({
             : 'lab-surface'
         } ${presenterMode ? 'text-sm' : 'text-xs'}`}
       >
-        <strong>{FICTIONAL_PASSWORD_WARNING}</strong> استخدم مدير كلمات المرور لإنشاء عبارة لحساب حقيقي.
+        <strong>{FICTIONAL_PASSWORD_WARNING}</strong> القوائم هنا صغيرة وللتعلّم. تعتمد القوة على حجم القائمة والاختيار العشوائي أيضًا. استخدم مدير كلمات المرور لحساباتك الحقيقية.
       </p>
     </div>
   );

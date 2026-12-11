@@ -2,6 +2,7 @@
 
 import { useState, useId } from 'react';
 import { SAMPLE_PASSWORDS } from '@/utils/constants';
+import Icon from './Icon';
 
 interface PasswordInputProps {
   password: string;
@@ -56,8 +57,10 @@ export default function PasswordInput({
               onClick={() => setShowPassword(!showPassword)}
               className="lab-button"
               aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+              title={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+              aria-pressed={showPassword}
             >
-              {showPassword ? 'إخفاء' : 'إظهار'}
+              <Icon name={showPassword ? 'eyeOff' : 'eye'} />
             </button>
             {/* Clear Button */}
             {password && (
@@ -66,8 +69,9 @@ export default function PasswordInput({
                 onClick={() => setPassword('')}
                 className="lab-button"
                 aria-label="مسح كلمة المرور"
+                title="مسح كلمة المرور"
               >
-                مسح
+                <Icon name="clear" />
               </button>
             )}
           </div>
@@ -91,7 +95,7 @@ export default function PasswordInput({
             aria-expanded={showSamples}
             aria-haspopup="listbox"
           >
-            <span>أمثلة لكلمات المرور</span>
+            <span className="lab-with-icon"><Icon name="list" /> أمثلة لكلمات المرور</span>
             <span className={`transition-transform ${showSamples ? 'rotate-180' : ''}`}>
               <span aria-hidden="true">▼</span>
             </span>
@@ -126,7 +130,8 @@ export default function PasswordInput({
                     role="option"
                     aria-selected={password === sample.value}
                   >
-                    {sample.label} · <bdi dir="auto">{sample.value}</bdi>
+                    <span className="block font-semibold">{sample.label} · <bdi dir="auto">{sample.value}</bdi></span>
+                    <span className="lab-muted text-sm">{sample.explanation}</span>
                   </button>
                 </li>
               ))}
@@ -141,7 +146,7 @@ export default function PasswordInput({
             className="lab-button flex items-center gap-2"
             aria-haspopup="dialog"
           >
-            <span>مولّد عبارات المرور</span>
+            <Icon name="words" /> <span>مولّد عبارات المرور</span>
           </button>
         )}
       </div>

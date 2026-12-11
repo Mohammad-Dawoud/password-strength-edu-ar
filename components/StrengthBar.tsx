@@ -20,7 +20,7 @@ export default function StrengthBar({ result }: StrengthBarProps) {
   const entered = characterAnalysis.length > 0;
 
   return (
-    <section className="lab-result" aria-label="نتيجة المقياس">
+    <section className="lab-result" data-strength={entered ? level : undefined} aria-label="نتيجة المقياس">
       <div className="lab-strength">
         <div className="lab-score-row">
           <div>
@@ -47,7 +47,7 @@ export default function StrengthBar({ result }: StrengthBarProps) {
         <p className="lab-result-label">الزمن التقديري للتخمين</p>
         <p className="lab-strength-label">{entered ? crackTimeCategory : '—'}</p>
         <p className="lab-time-hint">
-          {entered ? 'تقدير تعليمي مبني على درجة المقياس.' : 'أدخل مثالًا لعرض التقدير.'}
+          {entered ? 'فئة تعليمية مشتقة من الدرجة والأنماط التي تؤثر فيها. لا تقيس زمنًا فعليًا. المحاكاة النظرية لها تبويب مستقل.' : 'أدخل مثالًا لعرض التقدير.'}
         </p>
       </div>
     </section>

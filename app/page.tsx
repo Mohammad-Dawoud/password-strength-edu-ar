@@ -7,6 +7,17 @@ import PresenterMode from '@/components/PresenterMode';
 import ChallengeGame from '@/components/ChallengeGame';
 import SpeakerNotes from '@/components/SpeakerNotes';
 import Modal from '@/components/Modal';
+import Icon from '@/components/Icon';
+import GuessingSimulation from '@/components/GuessingSimulation';
+
+const tabs = [
+  { id: 'meter', label: 'مقياس قوة كلمة المرور', icon: 'meter' },
+  { id: 'challenge', label: 'تحدي كلمات المرور', icon: 'trophy' },
+  { id: 'simulation', label: 'محاكاة التخمين', icon: 'chart' },
+] as const;
+type LabTab = (typeof tabs)[number]['id'];
+
+
 
 /**
  * Main page component for the Password Strength Meter demo.
@@ -19,22 +30,26 @@ export default function Home() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [challengeOpened, setChallengeOpened] = useState(false);
 
   // Active tab for navigation
-  const [activeTab, setActiveTab] = useState<'meter' | 'challenge'>('meter');
+  const [activeTab, setActiveTab] = useState<LabTab>('meter');
 
   const handleTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    let nextTab: typeof activeTab;
+    const index = tabs.findIndex((tab) => tab.id === activeTab);
+    let nextTab: LabTab;
     switch (event.key) {
       case 'Home':
         nextTab = 'meter';
         break;
       case 'End':
-        nextTab = 'challenge';
+        nextTab = tabs[tabs.length - 1].id;
         break;
       case 'ArrowLeft':
+        nextTab = tabs[(index + 1) % tabs.length].id;
+        break;
       case 'ArrowRight':
-        nextTab = activeTab === 'meter' ? 'challenge' : 'meter';
+        nextTab = tabs[(index + tabs.length - 1) % tabs.length].id;
         break;
       default:
         return;
@@ -43,6 +58,10 @@ export default function Home() {
     setActiveTab(nextTab);
     document.getElementById(`${nextTab}-tab`)?.focus();
   };
+
+  useEffect(() => {
+    if (activeTab === 'challenge') setChallengeOpened(true);
+  }, [activeTab]);
 
   const [fullscreenError, setFullscreenError] = useState(false);
 
@@ -76,7 +95,7 @@ export default function Home() {
     <div className={containerClasses}>
       <div className="lab-shell">
         <header className="lab-heading">
-          <h1>مختبر كلمات المرور</h1>
+          <h1><Icon name="shield" /> مختبر كلمات المرور</h1>
           <p>اختبر قوة كلمات المرور وتعلّم كيف تجعلها أكثر أماناً</p>
         </header>
         <p className="lab-privacy" role="note">{FICTIONAL_PASSWORD_WARNING}</p>
@@ -107,28 +126,13 @@ export default function Home() {
 
         {/* Tab Navigation - Compact */}
         <div className="lab-tabs" role="tablist" aria-label="أقسام المختبر" onKeyDown={handleTabKey}>
-          <button
-            role="tab"
-            id="meter-tab"
-            aria-controls="meter-panel"
-            aria-selected={activeTab === 'meter'}
-            tabIndex={activeTab === 'meter' ? 0 : -1}
-            onClick={() => setActiveTab('meter')}
-            className="lab-tab"
-          >
-            مقياس قوة كلمة المرور
-          </button>
-          <button
-            role="tab"
-            id="challenge-tab"
-            aria-controls="challenge-panel"
-            aria-selected={activeTab === 'challenge'}
-            tabIndex={activeTab === 'challenge' ? 0 : -1}
-            onClick={() => setActiveTab('challenge')}
-            className="lab-tab"
-          >
-            تحدي كلمات المرور
-          </button>
+          {tabs.map(({ id, label, icon }) => (
+            <button key={id} type="button" role="tab" id={`${id}-tab`} aria-controls={`${id}-panel`}
+              aria-selected={activeTab === id} tabIndex={activeTab === id ? 0 : -1}
+              onClick={() => setActiveTab(id)} className="lab-tab">
+              <Icon name={icon} /> {label}
+            </button>
+          ))}
         </div>
 
         {/* Main Content - Fills remaining space */}
@@ -151,15 +155,17 @@ export default function Home() {
             aria-labelledby="challenge-tab"
             hidden={activeTab !== 'challenge'}
           >
-            {activeTab === 'challenge' && (
-              <ChallengeGame presenterMode={presenterMode} highContrast={highContrast} />
-            )}
+            {challengeOpened && <ChallengeGame presenterMode={presenterMode} highContrast={highContrast} />}
+          </div>
+          <div className="lab-panel" role="tabpanel" id="simulation-panel"
+            aria-labelledby="simulation-tab" hidden={activeTab !== 'simulation'}>
+            <GuessingSimulation />
           </div>
         </main>
 
         <footer className="lab-footer">
-          <button type="button" className="lab-about" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
-            حول المشروع
+          <button type="button" className="lab-about lab-with-icon" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
+            <Icon name="info" /> حول المشروع
           </button>
         </footer>
         <Modal isOpen={showAbout} onClose={() => setShowAbout(false)} title="حول المشروع"

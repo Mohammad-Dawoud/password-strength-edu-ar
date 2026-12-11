@@ -68,27 +68,31 @@ export const COMMON_PASSWORDS: string[] = [
 // One example per strength category - tested against scoring algorithm
 export const SAMPLE_PASSWORDS = [
   // Very Weak (0-19): Common password with huge penalty
-  { label: 'ضعيفة جدًا', value: 'password', category: 'very-weak' },
+  { label: 'ضعيفة جدًا', value: 'password', category: 'very-weak', explanation: "كلمة إنجليزية شائعة يسهل توقعها." },
   
   // Weak (20-39): Short password
-  { label: 'ضعيفة', value: 'Kitty42!', category: 'weak' },
+  { label: 'ضعيفة', value: 'Kitty42!', category: 'weak', explanation: "اسم قصير مع رقم ورمز في النهاية." },
   
   // OK (40-59): 10-11 chars with variety
-  { label: 'متوسطة', value: 'BlueSky#42', category: 'ok' },
+  { label: 'متوسطة', value: 'BlueSky#42', category: 'ok', explanation: "كلمات مألوفة مع بعض التنوّع." },
   
   // Strong (60-79): 15+ chars with variety
-  { label: 'قوية', value: 'Jazz&Blues#247!', category: 'strong' },
+  { label: 'قوية', value: 'Jazz&Blues#247!', category: 'strong', explanation: "الطول والتنوّع يرفعان الدرجة." },
   
   // Very Strong (80+): 20+ chars with all character types
-  { label: 'قوية جدًا', value: 'Kx7#Pm3@Qz9!Wy2&Rv5', category: 'very-strong' },
+  { label: 'قوية جدًا', value: 'Kx7#Pm3@Qz9!Wy2&Rv5', category: 'very-strong', explanation: "محارف متنوعة دون كلمة مألوفة ظاهرة." },
   // Original classroom fixtures with no connection to real accounts.
-  { label: 'كلمة عربية قصيرة', value: 'نور', category: 'very-weak' },
-  { label: 'تسلسل بالأرقام العربية', value: '١٢٣٤٥٦', category: 'very-weak' },
-  { label: 'تكرار حرف عربي', value: 'سسسسسسسس', category: 'very-weak' },
-  { label: 'كلمة عربية شائعة', value: 'كلمةالمرور', category: 'very-weak' },
-  { label: 'اسم وتاريخ', value: 'ليلى٢٠٢٥', category: 'weak' },
-  { label: 'عبارة مرور عربية', value: 'نافذة-بلّور-مذنب-جزيرة', category: 'strong' },
-  { label: 'مثال طويل مختلط', value: 'مدار-Ab27!رفيف#قطار', category: 'strong' },
+  { label: 'كلمة عربية قصيرة', value: 'نور', category: 'very-weak', explanation: "كلمة قصيرة تترك احتمالات أقل." },
+  { label: 'تسلسل بالأرقام العربية', value: '١٢٣٤٥٦', category: 'very-weak', explanation: "تغيير شكل الأرقام لا يخفي التسلسل." },
+  { label: 'تكرار حرف عربي', value: 'سسسسسسسس', category: 'very-weak', explanation: "تكرار حرف واحد لا يضيف اختيارات جديدة." },
+  { label: 'كلمة عربية شائعة', value: 'كلمةالمرور', category: 'very-weak', explanation: "الكلمة المألوفة يسهل تخمينها." },
+  { label: 'اسم وتاريخ', value: 'ليلى٢٠٢٥', category: 'weak', explanation: "الاسم والسنة من المعلومات التي يسهل توقعها." },
+  { label: 'عبارة مرور عربية', value: 'نافذة-بلّور-مذنب-جزيرة', category: 'strong', explanation: "كلمات متعددة غير مترابطة تساعد على زيادة الطول." },
+  { label: 'مثال طويل مختلط', value: 'مدار-Ab27!رفيف#قطار', category: 'strong', explanation: "الحروف من اللغتين تمتزج مع الأرقام والرموز." },
+  {"label":"أرقام قصيرة","value":"507","category":"very-weak","explanation":"ثلاثة أرقام تعطي 1,000 احتمال في النموذج العشوائي."},
+  {"label":"نمط طويل ومتوقّع","value":"Abc123-Abc123-Abc123","category":"weak","explanation":"تكرار النمط يجعل الاختيار أسهل توقعًا حتى عندما يكون طويلًا."},
+  {"label":"رموز مع كلمة شائعة","value":"password!!","category":"very-weak","explanation":"إضافة علامات تعجب لكلمة شائعة لا تخفي جذرها."},
+  {"label":"عبارة مرور إنجليزية","value":"correct-horse-battery-staple","category":"very-strong","explanation":"تجربة لقياس أثر الطول وتعدّد الكلمات. العبارة المنشورة مثال فقط."},
 ];
 
 // Keyboard patterns (rows and common walks)
