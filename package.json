@@ -1,6 +1,6 @@
 {
   "name": "password-strength-edu-ar",
-  "version": "2.4.0",
+  "version": "1.0.0",
   "description": "مختبر عربي تفاعلي لتعلّم قوة كلمات المرور في معرض التكنولوجيا المدرسي",
   "private": true,
   "engines": {

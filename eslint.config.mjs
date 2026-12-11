@@ -6,8 +6,8 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypeScript,
   {
-    // The Node test harness uses CommonJS to load transpiled source modules.
-    files: ['tests/**/*.cjs'],
+    // The Node test harness and standalone Windows server use CommonJS.
+    files: ['tests/**/*.cjs', 'exhibition/**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'coverage/**', 'next-env.d.ts']),
