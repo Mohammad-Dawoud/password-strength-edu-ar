@@ -41,8 +41,7 @@ export default function Checklist({
   const textClasses = highContrast ? 'text-white' : 'text-gray-900';
   const mutedClasses = highContrast ? 'text-gray-300' : 'text-gray-600';
 
-  // Check icon component
-  const CheckIcon = ({ pass }: { pass: boolean }) => (
+  const renderCheckIcon = (pass: boolean) => (
     <span
       className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center font-bold
         ${pass
@@ -68,7 +67,7 @@ export default function Checklist({
       <div className="space-y-2">
         {/* Length checks - emphasized as most important */}
         <div className={`${itemClasses} ${length >= 8 ? passClasses : failClasses}`}>
-          <CheckIcon pass={length >= 8} />
+          {renderCheckIcon(length >= 8)}
           <div>
             <p className={textClasses}>
               <strong>8 محارف على الأقل</strong>
@@ -83,7 +82,7 @@ export default function Checklist({
         </div>
 
         <div className={`${itemClasses} ${length >= LENGTH_SCORES.GOOD_LENGTH ? passClasses : failClasses}`}>
-          <CheckIcon pass={length >= LENGTH_SCORES.GOOD_LENGTH} />
+          {renderCheckIcon(length >= LENGTH_SCORES.GOOD_LENGTH)}
           <div>
             <p className={textClasses}>
               <strong>12 محرفًا أو أكثر</strong>

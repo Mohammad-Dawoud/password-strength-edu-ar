@@ -17,8 +17,6 @@ const tabs = [
 ] as const;
 type LabTab = (typeof tabs)[number]['id'];
 
-
-
 /**
  * Main page component for the Password Strength Meter demo.
  * Manages global state for presenter mode and high contrast settings.
@@ -34,6 +32,11 @@ export default function Home() {
 
   // Active tab for navigation
   const [activeTab, setActiveTab] = useState<LabTab>('meter');
+
+  const selectTab = (tab: LabTab) => {
+    setActiveTab(tab);
+    if (tab === 'challenge') setChallengeOpened(true);
+  };
 
   const handleTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = tabs.findIndex((tab) => tab.id === activeTab);
@@ -55,13 +58,9 @@ export default function Home() {
         return;
     }
     event.preventDefault();
-    setActiveTab(nextTab);
+    selectTab(nextTab);
     document.getElementById(`${nextTab}-tab`)?.focus();
   };
-
-  useEffect(() => {
-    if (activeTab === 'challenge') setChallengeOpened(true);
-  }, [activeTab]);
 
   const [fullscreenError, setFullscreenError] = useState(false);
 
@@ -129,7 +128,7 @@ export default function Home() {
           {tabs.map(({ id, label, icon }) => (
             <button key={id} type="button" role="tab" id={`${id}-tab`} aria-controls={`${id}-panel`}
               aria-selected={activeTab === id} tabIndex={activeTab === id ? 0 : -1}
-              onClick={() => setActiveTab(id)} className="lab-tab">
+              onClick={() => selectTab(id)} className="lab-tab">
               <Icon name={icon} /> {label}
             </button>
           ))}
