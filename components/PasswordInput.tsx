@@ -133,7 +133,7 @@ export default function PasswordInput({
             className="lab-button lab-generate-button flex items-center gap-2"
             aria-haspopup="dialog"
           >
-            <Icon name="wand" /> <span>مولّد عبارات المرور</span>
+            <Icon name="wand" /> <span>مولّد كلمات المرور</span>
           </button>
         )}
       </div>

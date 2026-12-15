@@ -14,7 +14,15 @@ require.extensions['.ts'] = (module, filename) => {
 const { simulateGuessing, formatDuration, formatPossibilities, characterSets, guessRates } = require('../utils/guessing.ts');
 const { calculateStrength, getImprovedExample } = require('../utils/scoring.ts');
 const { randomIndex } = require('../utils/random.ts');
-const { CHALLENGE_PASSWORDS_POOL } = require('../utils/constants.ts');
+const {
+  CHALLENGE_PASSWORDS_POOL, ARABIC_PASSPHRASE_WORDS, PASSPHRASE_ADJECTIVES,
+  PASSPHRASE_NOUNS, PASSPHRASE_VERBS,
+} = require('../utils/constants.ts');
+const {
+  CHARACTER_GROUPS, SIMILAR_CHARACTERS, DEFAULT_PASSWORD_OPTIONS,
+  DEFAULT_PASSPHRASE_OPTIONS, PASSPHRASE_SEPARATORS, generatePassword,
+  generatePassphrase, validatePasswordOptions,
+} = require('../utils/passwordGenerator.ts');
 const baseline = require('../docs/localization-results.json');
 
 test('search space and exact rational times', () => {
@@ -63,6 +71,12 @@ test('unbiased random index rejects the incomplete tail', (context) => {
   assert.equal(randomIndex(10), 7);
   assert.equal(mock.mock.callCount(), 2);
   assert.throws(() => randomIndex(0), RangeError);
+  mock.mock.mockImplementation((array) => {
+    array[0] = 4294967295;
+    return array;
+  });
+  assert.throws(() => randomIndex(10), /Unable to draw/);
+  assert.equal(mock.mock.callCount(), 130);
 });
 
 test('all recorded meter and challenge scores stay stable', () => {
@@ -72,6 +86,92 @@ test('all recorded meter and challenge scores stay stable', () => {
   assert.equal(CHALLENGE_PASSWORDS_POOL.length, baseline.challenge.length);
   for (const { input, after } of baseline.challenge) assert.equal(calculateStrength(input).score, after);
   for (const { input, score } of baseline.unicodeCases) assert.equal(calculateStrength(input).score, score);
+});
+
+test('the challenge replaces only the Persian-digit Layla sample and retains its score', () => {
+  const original = 'ليلى\u06f2\u06f0\u06f2\u06f5';
+  const revised = 'ليلى2025';
+  const liveInputs = CHALLENGE_PASSWORDS_POOL.map(({ password }) => password);
+  assert.deepEqual([...liveInputs].sort(), baseline.challenge.map(({ input }) =>
+    input === original ? revised : input,
+  ).sort());
+  assert.equal(calculateStrength(revised).score, 0);
+  assert.equal(calculateStrength(revised).score, calculateStrength(original).score);
+  assert.equal(calculateStrength(revised).score, calculateStrength('ليلى٢٠٢٥').score);
+});
+
+test('password generation meets length, membership, minima and exclusions', () => {
+  const alphabet = Object.values(CHARACTER_GROUPS).join('');
+  assert.equal(new Set(alphabet).size, alphabet.length);
+  const onlyDigits = { uppercase: false, lowercase: false, digits: true, symbols: false };
+  assert.match(generatePassword({ ...DEFAULT_PASSWORD_OPTIONS, length: 5, enabled: onlyDigits,
+    minimumSymbols: -10, avoidSimilar: true }), /^[2-9]{5}$/);
+
+  for (const options of [
+    { ...DEFAULT_PASSWORD_OPTIONS, length: 5, minimumDigits: 0, minimumSymbols: 0 },
+    { ...DEFAULT_PASSWORD_OPTIONS, length: 128, minimumDigits: 65, minimumSymbols: 61, avoidSimilar: true },
+    DEFAULT_PASSWORD_OPTIONS,
+  ]) {
+    const value = generatePassword(options);
+    assert.equal(value.length, options.length);
+    assert.ok([...value].every((character) => alphabet.includes(character)));
+    assert.match(value, /[A-Z]/);
+    assert.match(value, /[a-z]/);
+    assert.ok([...value].filter((character) => CHARACTER_GROUPS.digits.includes(character)).length >= Math.max(1, options.minimumDigits));
+    assert.ok([...value].filter((character) => CHARACTER_GROUPS.symbols.includes(character)).length >= Math.max(1, options.minimumSymbols));
+    if (options.avoidSimilar) assert.ok([...value].every((character) => !SIMILAR_CHARACTERS.includes(character)));
+  }
+});
+
+test('contradictory password settings fail before drawing any randomness', (context) => {
+  const draws = context.mock.method(crypto, 'getRandomValues', () => assert.fail('unexpected randomness'));
+  for (const override of [
+    { length: 4 }, { length: 129 }, { length: 12.5 }, { length: NaN }, { length: Infinity },
+    { enabled: { uppercase: false, lowercase: false, digits: false, symbols: false } },
+    { minimumDigits: -1 }, { minimumSymbols: 0.5 }, { minimumDigits: NaN },
+    { length: 5, minimumDigits: 3, minimumSymbols: 2 },
+  ]) {
+    const options = { ...DEFAULT_PASSWORD_OPTIONS, ...override };
+    assert.ok(validatePasswordOptions(options));
+    assert.throws(() => generatePassword(options), RangeError);
+  }
+  assert.equal(draws.mock.callCount(), 0);
+});
+
+test('shuffle draws fresh positions for all required character classes', (context) => {
+  let sample = 0;
+  context.mock.method(crypto, 'getRandomValues', (array) => {
+    array[0] = sample;
+    return array;
+  });
+  const options = { ...DEFAULT_PASSWORD_OPTIONS, length: 5 };
+  const first = generatePassword(options);
+  sample = 4;
+  const second = generatePassword(options);
+  assert.match(first, /0/);
+  assert.match(second, /4/);
+  assert.notEqual(first.indexOf('0'), second.indexOf('4'));
+  assert.notEqual(first.indexOf('!'), second.indexOf('%'));
+});
+
+test('passphrase generation preserves the supplied word lists and configurable formatting', (context) => {
+  context.mock.method(crypto, 'getRandomValues', (array) => {
+    array[0] = 0;
+    return array;
+  });
+  const words = [PASSPHRASE_ADJECTIVES[0], PASSPHRASE_NOUNS[0], PASSPHRASE_VERBS[0]];
+  const english = Array.from({ length: 8 }, (_, index) => words[index % words.length]);
+  const capitalize = (word) => word[0].toUpperCase() + word.slice(1);
+  assert.equal(generatePassphrase(DEFAULT_PASSPHRASE_OPTIONS), english.slice(0, 4).map(capitalize).join('-'));
+  for (const { value: separator } of PASSPHRASE_SEPARATORS) {
+    assert.equal(generatePassphrase({ ...DEFAULT_PASSPHRASE_OPTIONS, wordCount: 8,
+      separator, capitalize: false, addDigit: true }), english.join(separator) + '0');
+  }
+  assert.equal(generatePassphrase({ ...DEFAULT_PASSPHRASE_OPTIONS, language: 'ar', wordCount: 3 }),
+    Array(3).fill(ARABIC_PASSPHRASE_WORDS[0]).join('-'));
+  for (const override of [{ language: 'fr' }, { wordCount: 2 }, { wordCount: 9 }, { wordCount: 3.5 }, { separator: '/' }]) {
+    assert.throws(() => generatePassphrase({ ...DEFAULT_PASSPHRASE_OPTIONS, ...override }), RangeError);
+  }
 });
 
 test('improved examples display their actual score', () => {

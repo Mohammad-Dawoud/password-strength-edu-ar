@@ -5,10 +5,11 @@ export function randomIndex(length: number): number {
   }
   const limit = range - range % length;
   const sample = new Uint32Array(1);
-  do {
+  for (let attempt = 0; attempt < 128; attempt++) {
     crypto.getRandomValues(sample);
-  } while (sample[0] >= limit);
-  return sample[0] % length;
+    if (sample[0] < limit) return sample[0] % length;
+  }
+  throw new Error('Unable to draw an unbiased random index');
 }
 
 export function shuffled<T>(items: readonly T[]): T[] {

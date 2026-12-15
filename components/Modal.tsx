@@ -42,10 +42,10 @@ export default function Modal({
     }
     if (event.key !== 'Tab') return;
 
-    const controls = modalRef.current?.querySelectorAll<HTMLElement>(
-      'button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href]',
-    );
-    if (!controls?.length) return;
+    const controls = Array.from(modalRef.current?.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href], [tabindex]',
+    ) ?? []).filter((control) => control.tabIndex >= 0 && !control.matches(':disabled') && control.getClientRects().length);
+    if (!controls.length) return;
     const first = controls[0];
     const last = controls[controls.length - 1];
     const active = document.activeElement;

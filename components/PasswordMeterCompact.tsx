@@ -5,7 +5,7 @@ import PasswordInput from './PasswordInput';
 import StrengthBar from './StrengthBar';
 import Checklist from './Checklist';
 import Tips from './Tips';
-import PassphraseMode from './PassphraseMode';
+import PasswordGenerator from './PasswordGenerator';
 import Modal from './Modal';
 import { calculateStrength, getImprovedExample } from '@/utils/scoring';
 import Icon from './Icon';
@@ -201,19 +201,17 @@ export default function PasswordMeterCompact({
         </div>
       </Modal>
 
-      {/* Passphrase Modal */}
       <Modal
         isOpen={showPassphraseMode}
         onClose={() => setShowPassphraseMode(false)}
-        title="مولّد عبارات المرور"
+        title="مولّد كلمات المرور"
         presenterMode={presenterMode}
       >
-        <PassphraseMode
-          setPassword={(passphrase) => {
-            setPassword(passphrase);
+        <PasswordGenerator
+          onUse={(value) => {
+            setPassword(value);
             setShowPassphraseMode(false);
           }}
-          presenterMode={presenterMode}
         />
       </Modal>
     </div>
