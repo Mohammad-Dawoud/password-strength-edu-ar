@@ -1,4 +1,4 @@
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { realpathSync } = require('node:fs');
 const { readFile, stat, realpath } = require('node:fs/promises');
@@ -169,9 +169,10 @@ async function start(withCsp, openBrowser) {
       const url = 'http://' + host + ':' + port + '/';
       console.log(url);
       if (openBrowser) {
-        const browser = spawn('explorer.exe', [url], { stdio: 'ignore', windowsHide: true });
-        browser.on('error', () => console.error('Open this address in your browser: ' + url));
-        browser.unref();
+        const browser = spawnSync('rundll32.exe', ['url.dll,FileProtocolHandler', url], {
+          stdio: 'ignore', windowsHide: true, timeout: 5000,
+        });
+        if (browser.status !== 0) console.error('Open this address in your browser: ' + url);
       }
       return;
     }
