@@ -55,7 +55,7 @@ export default function PasswordMeterCompact({
         presenterMode={presenterMode}
         onOpenPassphrase={() => setShowPassphraseMode(true)}
       >
-        <StrengthBar result={strengthResult} />
+        <StrengthBar result={strengthResult} password={password} presenterMode={presenterMode} />
       </PasswordInput>
 
       {/* Action Buttons Row - Checklist, Tips, Patterns */}

@@ -24,7 +24,6 @@ export interface StrengthResult {
   color: string;
   characterAnalysis: CharacterAnalysis;
   patterns: PatternMatch[];
-  crackTimeCategory: string;
   suggestions: string[];
   betterChoice?: string; // Suggested improved password
 }
@@ -154,21 +153,6 @@ function getStrengthColor(score: number): string {
   if (score < SCORE_THRESHOLDS.OK) return 'strength-ok';
   if (score < SCORE_THRESHOLDS.STRONG) return 'strength-strong';
   return 'strength-veryStrong';
-}
-
-/**
- * Estimate crack time category
- * This is a rough educational estimate, not precise
- */
-function estimateCrackTime(score: number): string {
-  // Very rough estimates for educational purposes
-  if (score < 15) return 'فورًا';
-  if (score < 25) return 'من ثوانٍ إلى دقائق';
-  if (score < 40) return 'من دقائق إلى ساعات';
-  if (score < 55) return 'من ساعات إلى أيام';
-  if (score < 70) return 'من أيام إلى أسابيع';
-  if (score < 85) return 'من أشهر إلى سنوات';
-  return 'سنوات كثيرة';
 }
 
 /**
@@ -405,7 +389,6 @@ export function calculateStrength(password: string): StrengthResult {
         length: 0,
       },
       patterns: [],
-      crackTimeCategory: '-',
       suggestions: ['اكتب كلمة مرور خيالية لتظهر نتيجتها.'],
     };
   }
@@ -435,7 +418,6 @@ export function calculateStrength(password: string): StrengthResult {
     color: getStrengthColor(score),
     characterAnalysis: analysis,
     patterns,
-    crackTimeCategory: estimateCrackTime(score),
     suggestions: generateSuggestions(analysis, patterns, score),
     betterChoice,
   };

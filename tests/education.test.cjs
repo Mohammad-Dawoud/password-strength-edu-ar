@@ -182,3 +182,46 @@ test('improved examples display their actual score', () => {
   assert.ok(improved.score > result.score);
   assert.equal(getImprovedExample({ ...result, betterChoice: 'password' }), undefined);
 });
+
+const { estimateGuesses } = require('../utils/guessEstimator.ts');
+const { formatGuessDuration, guessScenarios, MAX_GUESS_INPUT } = require('../utils/guessTime.ts');
+
+test('detects common words and patterns in Arabic, English and mixed text', () => {
+  for (const [input, match] of [
+    ['password', 'dictionary'],
+    ['كلمةالمرور', 'dictionary'],
+    ['مدرسة', 'dictionary'],
+    ['ليلى٢٠٢٥', 'dictionary'],
+    ['سسسسسسسس', 'repeat'],
+    ['ابتثجح', 'dictionary'],
+    ['AbcAbcAbc', 'repeat'],
+    ['abcdef', 'sequence'],
+  ]) {
+    const result = estimateGuesses(input);
+    assert.ok(result.sequence.some(({ pattern }) => pattern === match), input);
+    assert.ok(result.guesses > 0 && Number.isFinite(result.guesses));
+  }
+  const mixed = estimateGuesses('مدرسةpassword');
+  for (const token of ['مدرسة', 'password']) {
+    assert.ok(mixed.sequence.some((match) => match.pattern === 'dictionary' && match.token === token));
+  }
+  assert.equal(estimateGuesses('١٢٣٤٥٦').guesses, estimateGuesses('123456').guesses);
+  assert.equal(estimateGuesses('۱۲۳۴۵۶').guesses, estimateGuesses('123456').guesses);
+});
+
+test('uses stated rates and formats durations with at most two significant digits', () => {
+  assert.deepEqual(Object.values(guessScenarios).map(({ rate }) => rate), [100 / 3600, 10, 1e4, 1e10]);
+  assert.equal(formatGuessDuration(450_000, 'slow'), '٤٥ ثانية');
+  assert.equal(formatGuessDuration(31 * 86400 * 1e4, 'slow'), '٣١ يومًا');
+  assert.equal(formatGuessDuration(7 * 365 * 86400 * 1e4, 'slow'), '٧ سنوات');
+  assert.equal(formatGuessDuration(4.2e6 * 365 * 86400 * 1e4, 'slow'), '٤٫٢ مليون سنة');
+  assert.equal(formatGuessDuration(1, 'fast'), 'أقل من ١ مللي ثانية');
+  assert.match(formatGuessDuration(1e100, 'slow'), /سنة$/);
+  assert.equal(formatGuessDuration(Infinity, 'slow'), 'التقدير خارج نطاق النموذج');
+});
+
+test('does not estimate an empty input or a truncated prefix', () => {
+  assert.equal(estimateGuesses(''), null);
+  assert.ok(estimateGuesses('x'.repeat(MAX_GUESS_INPUT)).guesses > 0);
+  assert.equal(estimateGuesses('x'.repeat(MAX_GUESS_INPUT + 1)), null);
+});

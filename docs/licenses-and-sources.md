@@ -14,6 +14,8 @@
 
 ## الخط والاعتماديات
 
+يستخدم تقدير الزمن حزم `zxcvbn-ts` ذات ترخيص MIT. تحتفظ البيانات بتراخيص مصادرها. الكلمات العربية والإنجليزية الشائعة مشتقة من قوائم تكرار OpenSubtitles 2024 عبر OPUS بترخيص ODC-BY 1.0. مصدر الأسماء العربية AKhateeb/arabic-names بترخيص MIT. تتضمن الحزمة المشتركة قائمة Mark Burnett المعلنة للملك العام وقائمة كلمات EFF التي تطبّق عليها شروط النسبة للمصدر. يضمّن البناء إشعار الحقوق والنسبة مع الملفات المحلية. [إشعار التراخيص](../public/licenses/zxcvbn-ts.txt) · [ترخيص المحرّك](https://github.com/zxcvbn-ts/zxcvbn/blob/master/LICENSE.txt) · [ترخيص الأسماء العربية](https://github.com/AKhateeb/arabic-names/blob/master/LICENSE)
+
 - **Cairo** مضمّن محليًا بصيغ WOFF2 بالعربية واللاتينية واللاتينية الموسّعة. يحمل الملف المرفق إشعار **The Cairo Project Authors** لعام 2009 وترخيص SIL Open Font License 1.1. ينسخ البناء مجلد الخط، بما فيه الإشعار، إلى التصدير. [ملف ترخيص الخط](../public/fonts/cairo/OFL.txt) · [مصدر الخط](https://github.com/google/fonts/tree/main/ofl/cairo)
 - يثبت `package-lock.json` إصدارات أدوات البناء والاعتماديات. عند تجهيز توزيع عام، راجع إشعارات تراخيص الاعتماديات التي تُضمّن في ملفات العميل وأرفق الإشعارات المطلوبة بالنسخة الموزّعة.
 

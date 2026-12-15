@@ -1,11 +1,17 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { type StrengthResult } from '@/utils/scoring';
 import { SCORE_THRESHOLDS } from '@/utils/constants';
+import { guessScenarios, type GuessScenario } from '@/utils/guessTime';
+import GuessTimeEstimate from './GuessTimeEstimate';
+import Icon from './Icon';
+import Modal from './Modal';
 
 interface StrengthBarProps {
   result: StrengthResult;
+  password: string;
+  presenterMode: boolean;
 }
 
 const strengthLimits = [
@@ -66,8 +72,15 @@ function GuessingClock() {
   );
 }
 
-export default function StrengthBar({ result }: StrengthBarProps) {
-  const { score, label, characterAnalysis, crackTimeCategory } = result;
+export default function StrengthBar({ result, password, presenterMode }: StrengthBarProps) {
+  const { score, label, characterAnalysis } = result;
+  const [scenario, setScenario] = useState<GuessScenario>('slow');
+  const [showTimeInfo, setShowTimeInfo] = useState(false);
+  const worker = useRef<Worker | null>(null);
+  useEffect(() => () => {
+    worker.current?.terminate();
+    worker.current = null;
+  }, []);
   const level = strengthLimits.filter((limit) => score >= limit).length;
   const entered = characterAnalysis.length > 0;
 
@@ -87,13 +100,30 @@ export default function StrengthBar({ result }: StrengthBarProps) {
         <p className="lab-strength-label" aria-live="polite">{label}</p>
       </div>
       <div className="lab-time">
-        <p className="lab-result-label">الزمن التقديري للتخمين</p>
+        <div className="lab-time-title">
+          <p className="lab-result-label">الزمن التقديري للتخمين</p>
+          <button className="lab-time-info" type="button" aria-label="عن تقدير زمن التخمين"
+            aria-haspopup="dialog" onClick={() => setShowTimeInfo(true)}>
+            <Icon name="info" />
+          </button>
+        </div>
         <GuessingClock />
-        <p className="lab-strength-label">{entered ? crackTimeCategory : '—'}</p>
-        <p className="lab-time-hint">
-          {entered ? 'فئة تعليمية تقريبية' : 'أدخل مثالًا لعرض التقدير.'}
-        </p>
+        <GuessTimeEstimate key={password} password={password} scenario={scenario} worker={worker} />
+        <div className="lab-time-controls">
+          <select className="lab-time-scenario" aria-label="سيناريو زمن التخمين"
+            value={scenario} onChange={(event) => setScenario(event.target.value as GuessScenario)}>
+            {Object.entries(guessScenarios).map(([value, { label }]) =>
+              <option key={value} value={value}>{label}</option>
+            )}
+          </select>
+          <p className="lab-time-hint">{guessScenarios[scenario].speed}</p>
+        </div>
       </div>
+      <Modal isOpen={showTimeInfo} onClose={() => setShowTimeInfo(false)}
+        title="كيف نقدّر زمن التخمين؟" presenterMode={presenterMode}>
+        <p>نقسم عدد المحاولات المقدّر على السرعة المفترضة للسيناريو. يتأثر الزمن الفعلي بالأنماط وحدود المحاولات وطريقة حماية كلمة المرور والعتاد.</p>
+        <p className="mt-3">يُحسب التقدير محليًا لأمثلة يصل طولها إلى ١٠٠ وحدة نصية، وقد يتكوّن الرمز الواحد من أكثر من وحدة.</p>
+      </Modal>
     </section>
   );
 }
