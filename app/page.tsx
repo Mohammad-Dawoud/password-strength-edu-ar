@@ -212,8 +212,6 @@ export default function Home() {
                   <span>مستودع المشروع على <bdi lang="en">GitHub</bdi></span>
                 </a>
               </div>
-              <p className="lab-muted text-center text-sm">مبنيّ على <a className="underline" href="https://github.com/baktistr/password-strength-demo"
-                target="_blank" rel="noopener noreferrer">مشروع <bdi lang="en">baktistr</bdi> الأصلي</a>.</p>
             </div>
           </div>
         </Modal>
