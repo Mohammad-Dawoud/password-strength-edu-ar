@@ -110,7 +110,6 @@ body {
 }
 
 .lab-workspace { align-items: start; }
-.lab-notes { grid-column: 1 / -1; }
 
 .lab-toolbar {
   padding: 0.65rem;

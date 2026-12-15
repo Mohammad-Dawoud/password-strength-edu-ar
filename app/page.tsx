@@ -95,7 +95,13 @@ export default function Home() {
   ].filter(Boolean).join(' ');
 
   return (
-    <div className={containerClasses}>
+    <div className={containerClasses} data-active-tab={activeTab} onKeyDown={(event) => {
+      if (event.defaultPrevented || event.key !== 'Escape' || !document.fullscreenElement) return;
+      event.preventDefault();
+      void document.exitFullscreen().catch(() => {
+        if (document.fullscreenElement) setFullscreenError(true);
+      });
+    }}>
       {hackerMode ? <MatrixBackground paused={matrixPaused} /> : <CircuitDecoration />}
       <div className="lab-shell">
         <header className="lab-heading">
@@ -151,8 +157,7 @@ export default function Home() {
               setHackerMode={setHackerMode}
               isFullscreen={isFullscreen}
               toggleFullscreen={toggleFullscreen}
-              showNotes={showNotes}
-              setShowNotes={setShowNotes}
+              onOpenNotes={() => setShowNotes(true)}
             />
             <button type="button" className="lab-tool lab-with-icon" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
               <Icon name="info" /> <span className="lab-tool-label">حول المشروع</span>
@@ -167,25 +172,31 @@ export default function Home() {
             )}
             {fullscreenError && <p role="alert" className="text-sm">يتعذّر فتح ملء الشاشة في هذا المتصفح.</p>}
           </aside>
-          {showNotes && (
-            <div className="lab-notes">
-              <SpeakerNotes presenterMode={presenterMode} />
-            </div>
-          )}
         </div>
+        <Modal isOpen={showNotes} onClose={() => setShowNotes(false)} title="ملاحظات مقدّم العرض"
+          presenterMode={presenterMode} wide>
+          <SpeakerNotes />
+        </Modal>
         <Modal isOpen={showAbout} onClose={() => setShowAbout(false)} title="حول المشروع"
           presenterMode={presenterMode}>
-          <div className="space-y-3">
-            <p>مختبر كلمات المرور أداة تفاعلية تساعد الطلاب والزوار على فهم قوة كلمات المرور، وكيف يؤثر فيها الطول وتنوّع الأحرف والأنماط الشائعة.</p>
-            <ul className="list-disc ps-5">
-              <li>مقياس قوة كلمة المرور</li>
-              <li>تحدي كلمات المرور</li>
-              <li>محاكاة التخمين</li>
-            </ul>
-            <p>تعمل جميع الأدوات داخل المتصفح. لا يحفظ المختبر كلمات المرور التي تكتبها ولا يرسل أي بيانات إلى خادم خارجي. الغرض منه تعليمي وتوعوي فقط.</p>
+          <div className="lab-about space-y-3">
+            <p>مختبر كلمات المرور مشروع تعليمي تفاعلي يساعد الطلاب والزوار على فهم قوة كلمات المرور من خلال التجربة والمنافسة والمحاكاة الرياضية.</p>
+            <section className="about-section">
+              <h3>أدوات المختبر</h3>
+              <ul>
+                <li><Icon name="meter" /><span><strong>المقياس</strong> يحلّل القوة ويكشف الأنماط ونقاط الضعف.</span></li>
+                <li><Icon name="wand" /><span><strong>المولّد</strong> ينشئ كلمات وعبارات مرور عشوائية بخيارات متنوّعة.</span></li>
+                <li><Icon name="trophy" /><span><strong>التحدي</strong> يختبر معرفتك في لعبة تفاعلية من أربعة أمثلة.</span></li>
+                <li><Icon name="chart" /><span><strong>المحاكاة</strong> توضّح العلاقة بين الطول وعدد الاحتمالات والزمن النظري.</span></li>
+              </ul>
+            </section>
+            <section className="about-section">
+              <h3 className="lab-with-icon"><Icon name="lock" /> الخصوصية والأمان</h3>
+              <p>يعمل التقييم والتوليد والحساب داخل المتصفح دون إنترنت. لا يحفظ المختبر الكلمات المدخلة أو المولّدة ولا يرسلها إلى خادم خارجي.</p>
+            </section>
             <div className="lab-credit">
               <p dir="ltr" className="flex items-center justify-center gap-2 text-center font-bold">
-                <span lang="en">Made by Mohammad Dawoud</span>
+                <span lang="en">Made By M.S.D</span>
                 <svg viewBox="0 0 24 12" width="24" height="12" role="img" aria-label="علم فلسطين" className="shrink-0">
                   <path fill="#000" d="M0 0h24v4H0z" />
                   <path fill="#FFF" d="M0 4h24v4H0z" />
@@ -201,6 +212,8 @@ export default function Home() {
                   <span>مستودع المشروع على <bdi lang="en">GitHub</bdi></span>
                 </a>
               </div>
+              <p className="lab-muted text-center text-sm">مبنيّ على <a className="underline" href="https://github.com/baktistr/password-strength-demo"
+                target="_blank" rel="noopener noreferrer">مشروع <bdi lang="en">baktistr</bdi> الأصلي</a>.</p>
             </div>
           </div>
         </Modal>

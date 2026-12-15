@@ -1,85 +1,95 @@
-'use client';
+import Icon from './Icon';
 
-import { useState } from 'react';
-import { SPEAKER_NOTES } from '@/utils/constants';
+const questions = [
+  ['هل يحاول التطبيق اختراق كلمات المرور؟', 'المختبر يحلّل أمثلة خيالية ويحسب احتمالات رياضية داخل الصفحة، دون تجربة تسجيل الدخول إلى حسابات.'],
+  ['هل يحتفظ بكلمة المرور؟', 'تظل القيمة في ذاكرة التبويب أثناء الاستعمال. تزول عند إعادة تحميل الصفحة، ولا تُرسل إلى خادم.'],
+  ['هل يحتاج إلى الإنترنت؟', 'تعمل النسخة المحلية بالملفات والخطوط المرفقة دون اتصال بالإنترنت.'],
+  ['هل تضمن الدرجة 100 حماية الحساب؟', 'الدرجة تعكس خصائص المثال وفق قواعد المقياس. تشمل حماية الحساب أيضًا كلمة فريدة والتحقق بخطوتين وحماية جهازك.'],
+  ['هل تكفي الرموز؟', 'قد يبقى الرمز متوقعًا، مثل علامة تعجب في نهاية كلمة شائعة. راقب الطول وكيف اختيرت الأحرف.'],
+  ['لماذا قد تكون عبارة طويلة أفضل؟', 'كلمات غير مترابطة اختيرت عشوائيًا قد تنتج عبارة طويلة يصعب توقّعها ويسهل عليك تذكّرها.'],
+  ['ما الفرق بين التقييم والمحاكاة؟', 'التقييم يقرأ مثالًا محددًا ويكشف الأنماط. المحاكاة تحسب فضاء الاحتمالات من طول ومجموعة أحرف وسرعة تختارها.'],
+  ['هل الزمن التقديري مضمون؟', 'المقياس يعرض فئة تعليمية. للزمن الحقيقي عوامل مثل حدود محاولات الدخول وطريقة حماية البصمات وسرعة اختبارها.'],
+  ['لماذا أستخدم كلمة مختلفة لكل حساب؟', 'تمنع الكلمة الفريدة انتقال أثر تسريب كلمة من حساب إلى حساباتك الأخرى.'],
+  ['ما فائدة التحقق بخطوتين؟', 'يضيف خطوة إثبات أخرى عند الدخول، مثل مفتاح أمان أو موافقة من جهاز موثوق، حتى لو انكشفت كلمة المرور.'],
+] as const;
 
-interface SpeakerNotesProps {
-  presenterMode: boolean;
-}
+const sections = [
+  {
+    title: 'فكرة المشروع', icon: 'bulb',
+    content: <p>كلمة المرور تساعد في حماية حساباتنا ومعلوماتنا. في المختبر نقارن أمثلة خيالية لنعرف كيف يجعل الطول والاختيار العشوائي الكلمة أصعب تخمينًا، ولماذا قد تبدو كلمة متوقّعة قوية. اطلب من الزائر استخدام أمثلة خيالية فقط.</p>,
+  },
+  {
+    title: 'كيف يعمل مقياس القوة؟', icon: 'meter',
+    content: <>
+      <p>يزيد الطول مساحة الاختيار. ويمكن لتنوّع الحروف والأرقام والرموز توسيعها، خصوصًا عندما يكون الاختيار عشوائيًا. تبدأ بعض طرق التخمين بكلمات مألوفة أو أسماء وسنوات وتواريخ متوقّعة، ويسهل تقديم التكرار والتسلسلات ضمن المحاولات الأولى.</p>
+      <p>اقرأ الدرجة من <bdi dir="ltr">0–100</bdi> كمؤشر تعليمي، وافتح «الأنماط» لمعرفة سببها. فئة الزمن تقريب مرتبط بالدرجة. تحدد قيود المحاولات عبر الإنترنت وطريقة حماية البصمات خارج الاتصال الزمن الفعلي.</p>
+      <ul>
+        <li>قارن <bdi dir="ltr">123456</bdi> مع <bdi dir="ltr">١٢٣٤٥٦</bdi>، ولاحظ بقاء التسلسل.</li>
+        <li>قارن <bdi dir="ltr">aaaaaaaaaaaa</bdi> مع <bdi dir="ltr">BlueSky#42</bdi>، ثم افتح الأنماط لتفسير الفرق.</li>
+        <li>جرّب <bdi dir="auto">مدار-Ab27!رفيف#قطار</bdi> ولاحظ أثر الطول والتنوّع في مثال مختلط.</li>
+      </ul>
+    </>,
+  },
+  {
+    title: 'مولّد كلمات المرور', icon: 'wand',
+    content: <>
+      <p>كلمة المرور التي يولّدها المختبر سلسلة من محارف عشوائية، وعبارة المرور سلسلة من كلمات عشوائية. في تبويب «كلمة مرور» ابدأ بالأرقام وحدها، ثم أضف مجموعةً أخرى أو زد الطول، وأعد المقارنة. يستبعد خيار الأحرف المتشابهة محارف مثل <bdi dir="ltr">0 / O</bdi> لتسهيل قراءتها.</p>
+      <p>في «عبارة مرور» اختر اللغة وعدد الكلمات والفاصل، ثم اضغط «استخدام في المقياس» في أي من التبويبين. تعتمد قوة العبارة على حجم القائمة وطريقة الاختيار. قوائم المختبر تعليمية ومحدودة. استخدم مولّدًا موثوقًا لحساباتك الحقيقية.</p>
+    </>,
+  },
+  {
+    title: 'تحدي كلمات المرور', icon: 'trophy',
+    content: <p>اطلب من الزائر ترتيب أربع كلمات من 1 للأقوى إلى 4 للأضعف، بمركز واحد لكل كلمة. اسأله عن سبب اختيارين قبل الضغط على «اكشف الإجابات». بعد الكشف ناقشا الأنماط ودرجاتها. عند تعادل الدرجات يقبل التحدي أي ترتيب ضمن المراكز المتعادلة. اقرأ عدّادي الجولات المكتملة والإجابات الصحيحة لمتابعة تقدّم الجلسة.</p>,
+  },
+  {
+    title: 'محاكاة التخمين', icon: 'chart',
+    content: <>
+      <p>التخمين الشامل (<bdi lang="en">Brute Force</bdi>) يمرّ على جميع الخيارات الممكنة. في <bdi dir="ltr">N = C^L</bdi>، يمثّل <bdi>C</bdi> عدد المحارف الممكنة في كل موضع، و<bdi>L</bdi> الطول، و<bdi>N</bdi> عدد الاحتمالات.</p>
+      <p>لأربع خانات رقمية <bdi dir="ltr">10^4 = 10,000</bdi> احتمال. عند 100 محاولة في الثانية، يكون المتوسط نحو 50 ثانية إذا كانت الخيارات متساوية وفرَضنا تجربة كل احتمال مرة واحدة. تجربة الجميع تستغرق 100 ثانية. مضاعفة السرعة تقسم الزمن على اثنين.</p>
+      <p>إضافة خانة رقمية ترفع الاحتمالات إلى <bdi dir="ltr">100,000</bdi>، أي تضربها في 10. هذا نمو أسي. تمثّل الخطوات المتساوية على المحور اللوغاريتمي ضرب العدد بنسبة ثابتة. المحاكاة تحسب هذا النمو وفق افتراضاتها، بينما يراعي المقياس أن البشر قد يختارون أنماطًا متوقّعة.</p>
+    </>,
+  },
+  {
+    title: 'تطبيقات في الحياة اليومية', icon: 'lock',
+    content: <p>استخدم كلمة فريدة للبريد الإلكتروني ولحسابات التواصل والحساب المدرسي. يمكن لمدير موثوق مثل <bdi lang="en">Bitwarden</bdi> توليد الكلمات وحفظها. اجعل التحقق بخطوتين جزءًا من الحماية عند توفره. إذا أعدت استخدام كلمة واحدة ثم تسرّبت، تصبح جميع الحسابات التي تستخدمها عرضة للخطر.</p>,
+  },
+  {
+    title: 'سيناريو عرض من 5 إلى 7 دقائق', icon: 'notes',
+    content: <ol>
+      <li><strong>أول 45 ثانية</strong> قدّم فكرة المختبر ونبّه إلى استخدام أمثلة خيالية.</li>
+      <li><strong>حتى الدقيقة 2</strong> أدخل تسلسلًا ثم مثالًا مختلطًا. افتح الأنماط واشرح الدرجة.</li>
+      <li><strong>حتى الدقيقة 3</strong> ولّد كلمة بالأرقام وحدها، ثم غيّر المجموعة أو الطول وانقل النتيجة إلى المقياس.</li>
+      <li><strong>حتى الدقيقة 4</strong> دع الزائر يرتّب البطاقات، ثم اكشف الإجابات وناقش سببًا واحدًا على الأقل.</li>
+      <li><strong>حتى الدقيقة 5:30</strong> جرّب أربع خانات رقمية في المحاكاة ثم أضف خانة وفسّر فرق الاحتمالات والزمن.</li>
+      <li><strong>حتى الدقيقة 6 أو 7</strong> اختم بكلمة فريدة لكل حساب والتحقق بخطوتين، واترك وقتًا لأسئلة الزائر.</li>
+    </ol>,
+  },
+  {
+    title: 'أسئلة متوقعة وإجاباتها', icon: 'info',
+    content: <dl>{questions.map(([question, answer]) => (
+      <div key={question}><dt>{question}</dt><dd>{answer}</dd></div>
+    ))}</dl>,
+  },
+  {
+    title: 'الجانب التقني والحقوق', icon: 'layers',
+    content: <>
+      <p><bdi lang="en">Next.js</bdi> يبني الملفات الثابتة، و<bdi lang="en">React</bdi> يحدّث الواجهة عند التفاعل، و<bdi lang="en">TypeScript</bdi> يتحقّق من أنواع البيانات، و<bdi lang="en">Tailwind CSS</bdi> ينسّق الواجهة. يوفّر <bdi lang="en">Web Crypto API</bdi> عشوائية المولّد، ويحسب <bdi lang="en">BigInt</bdi> الأعداد الكبيرة بدقة، ويرسم <bdi lang="en">HTML Canvas</bdi> خلفية المظهر الداكن.</p>
+      <p>تُنفّذ الحسابات داخل المتصفح. النسخة العربية التعليمية مبنيّة على المشروع الأصلي المنشور بحساب <bdi lang="en">baktistr</bdi>. استعنا بأدوات الذكاء الاصطناعي في البرمجة والتصميم والاختبار، وأبقينا على نسبة العمل الأصلي ومصادره.</p>
+    </>,
+  },
+] as const;
 
-/**
- * Collapsible speaker notes panel for presenters.
- */
-export default function SpeakerNotes({
-  presenterMode,
-}: SpeakerNotesProps) {
-  const [activeSection, setActiveSection] = useState<string | null>('intro');
-
-  const sections = [
-    { id: 'intro', label: 'المقدمة', content: SPEAKER_NOTES.intro },
-    { id: 'meter', label: 'استخدام المقياس', content: SPEAKER_NOTES.meter },
-    { id: 'challenge', label: 'تحدي كلمات المرور', content: SPEAKER_NOTES.challenge },
-    { id: 'tips', label: 'نصائح ختامية', content: SPEAKER_NOTES.tips },
-  ];
-
-  const textClasses = 'text-gray-900';
-  const mutedClasses = 'text-gray-600';
-
+export default function SpeakerNotes() {
   return (
-    <div
-      className={`mb-6 rounded-lg overflow-hidden lab-challenge-card`}
-      id="speaker-notes"
-      role="complementary"
-      aria-label="ملاحظات مقدّم العرض"
-    >
-      <div
-        className={`p-3 lab-surface`}
-      >
-        <h3
-          className={`font-semibold ${textClasses} ${
-            presenterMode ? 'text-presenter-base' : 'text-base'
-          }`}
-        >
-          ملاحظات مقدّم العرض
-        </h3>
-      </div>
-
-      {/* Section tabs */}
-      <div className="flex flex-wrap border-b border-[var(--color-border)]">
-        {sections.map((section) => (
-          <button
-            key={section.id}
-            onClick={() =>
-              setActiveSection(activeSection === section.id ? null : section.id)
-            }
-            className={`px-4 py-2 transition-colors ${
-              presenterMode ? 'text-presenter-sm' : 'text-sm'
-            } ${
-              activeSection === section.id
-                ? 'lab-surface font-medium'
-                : 'text-yellow-800 hover:lab-surface'
-            }`}
-            aria-expanded={activeSection === section.id}
-            aria-controls={`notes-${section.id}`}
-          >
-            {section.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Active section content */}
-      {activeSection && (
-        <div
-          id={`notes-${activeSection}`}
-          className={`p-4 ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}
-        >
-          <pre
-            className={`whitespace-pre-wrap font-sans ${mutedClasses}`}
-          >
-            {sections.find((s) => s.id === activeSection)?.content}
-          </pre>
-        </div>
-      )}
+    <div className="speaker-notes">
+      {sections.map(({ title, icon, content }, index) => (
+        <details key={title} open={index === 0}>
+          <summary className="lab-with-icon">
+            <Icon name={icon} /> {title} <Icon name="chevronDown" className="notes-chevron" />
+          </summary>
+          <div className="notes-content">{content}</div>
+        </details>
+      ))}
     </div>
   );
 }

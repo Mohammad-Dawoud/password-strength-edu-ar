@@ -91,7 +91,7 @@ export default function StrengthBar({ result }: StrengthBarProps) {
         <GuessingClock />
         <p className="lab-strength-label">{entered ? crackTimeCategory : '—'}</p>
         <p className="lab-time-hint">
-          {entered ? 'فئة تعليمية مشتقة من الدرجة والأنماط التي تؤثر فيها. لا تقيس زمنًا فعليًا. المحاكاة النظرية لها تبويب مستقل.' : 'أدخل مثالًا لعرض التقدير.'}
+          {entered ? 'فئة تعليمية تقريبية' : 'أدخل مثالًا لعرض التقدير.'}
         </p>
       </div>
     </section>

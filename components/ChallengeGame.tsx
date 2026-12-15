@@ -239,9 +239,7 @@ export default function ChallengeGame({
 
             {/* Reveal info */}
             {revealed && (
-              <div
-                className={`p-3 rounded lab-surface`}
-              >
+              <div className="lab-challenge-answer p-3 rounded lab-surface">
                 <p className={`font-medium ${textClasses} ${presenterMode ? 'text-presenter-sm' : 'text-sm'}`}>
                   {pw.tiedRanks.length > 1 ? (
                     <>تعادل في المراكز <strong>{pw.tiedRanks.join(' أو ')}</strong> · الدرجة <bdi dir="ltr">{pw.score}/100</bdi></>
@@ -264,7 +262,7 @@ export default function ChallengeGame({
       </div>
 
       {/* Action buttons */}
-      <div className="flex justify-center gap-4">
+      <div className="lab-challenge-actions flex justify-center gap-4">
         {!revealed ? (
           <button
             onClick={revealRound}
@@ -289,7 +287,7 @@ export default function ChallengeGame({
       {/* Key takeaway after reveal */}
       {revealed && strongestPasswords.length > 0 && (
         <div
-          className={`p-6 rounded-lg lab-surface`}
+          className="lab-challenge-takeaway p-6 rounded-lg lab-surface"
         >
           <h3
             className={`font-bold mb-3 ${textClasses} ${

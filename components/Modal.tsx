@@ -8,6 +8,7 @@ interface ModalProps {
   title: string;
   children: ReactNode;
   presenterMode: boolean;
+  wide?: boolean;
 }
 
 /**
@@ -19,6 +20,7 @@ export default function Modal({
   title,
   children,
   presenterMode,
+  wide = false,
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -43,7 +45,7 @@ export default function Modal({
     if (event.key !== 'Tab') return;
 
     const controls = Array.from(modalRef.current?.querySelectorAll<HTMLElement>(
-      'button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href], [tabindex]',
+      'button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href], details > summary:first-of-type, [tabindex]',
     ) ?? []).filter((control) => control.tabIndex >= 0 && !control.matches(':disabled') && control.getClientRects().length);
     if (!controls.length) return;
     const first = controls[0];
@@ -64,13 +66,13 @@ export default function Modal({
   const overlayClasses = 'lab-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4';
 
   const modalClasses = `
-    relative w-full max-w-lg max-h-[90vh] sm:max-h-[80vh] overflow-auto rounded-2xl shadow-sm
+    relative w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} max-h-[90dvh] sm:max-h-[80dvh] overflow-auto overscroll-contain rounded-2xl shadow-sm
     lab-dialog
     ${presenterMode ? 'p-6' : 'p-4 sm:p-5'}
   `;
 
   const titleClasses = `
-    font-bold mb-4 pe-8
+    font-bold ${wide ? '' : 'mb-4 pe-8'}
     text-gray-900
     ${presenterMode ? 'text-presenter-lg' : 'text-xl'}
   `;
@@ -97,16 +99,18 @@ export default function Modal({
         onClick={(e) => e.stopPropagation()}
         tabIndex={-1}
       >
-        <button
-          onClick={onClose}
-          className={closeButtonClasses}
-          aria-label="إغلاق النافذة"
-        >
-          ✕
-        </button>
-        <h2 id={titleId} className={titleClasses}>
-          {title}
-        </h2>
+        <div className={wide ? 'lab-dialog-heading' : undefined}>
+          <button
+            onClick={onClose}
+            className={wide ? 'lab-notes-close' : closeButtonClasses}
+            aria-label="إغلاق النافذة"
+          >
+            ✕
+          </button>
+          <h2 id={titleId} className={titleClasses}>
+            {title}
+          </h2>
+        </div>
         {children}
       </div>
     </div>

@@ -97,6 +97,7 @@ export default function PasswordInput({
               role="listbox"
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {
+                  event.preventDefault();
                   setShowSamples(false);
                   document.getElementById(`${samplesId}-samples`)?.focus();
                 }

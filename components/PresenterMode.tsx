@@ -9,8 +9,7 @@ interface PresenterModeProps {
   setHackerMode: (value: boolean) => void;
   isFullscreen: boolean;
   toggleFullscreen: () => void;
-  showNotes: boolean;
-  setShowNotes: (value: boolean) => void;
+  onOpenNotes: () => void;
 }
 
 /**
@@ -24,8 +23,7 @@ export default function PresenterMode({
   setHackerMode,
   isFullscreen,
   toggleFullscreen,
-  showNotes,
-  setShowNotes,
+  onOpenNotes,
 }: PresenterModeProps) {
   return (
     <div role="group" aria-label="وضع العرض" className="lab-tools">
@@ -58,10 +56,9 @@ export default function PresenterMode({
         <Icon name="fullscreen" /> <span className="lab-tool-label">{isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}</span>
       </button>
       <button
-        onClick={() => setShowNotes(!showNotes)}
+        onClick={onOpenNotes}
         className="lab-tool lab-with-icon"
-        aria-expanded={showNotes}
-        aria-controls="speaker-notes"
+        aria-haspopup="dialog"
       >
         <Icon name="notes" /> <span className="lab-tool-label">ملاحظات مقدّم العرض</span>
       </button>
