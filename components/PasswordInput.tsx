@@ -32,6 +32,7 @@ export default function PasswordInput({
   return (
     <>
       <div className="lab-field-row">
+        <Icon name="lock" className="lab-field-icon" />
         <input
           dir="rtl"
           autoCapitalize="none"
@@ -85,10 +86,8 @@ export default function PasswordInput({
             aria-expanded={showSamples}
             aria-haspopup="listbox"
           >
-            <span className="lab-with-icon"><Icon name="list" /> أمثلة لكلمات المرور</span>
-            <span className={`transition-transform ${showSamples ? 'rotate-180' : ''}`}>
-              <span aria-hidden="true">▼</span>
-            </span>
+            <span className="lab-with-icon"><Icon name="layers" /> أمثلة لكلمات المرور</span>
+            <Icon name="chevronDown" className={`transition-transform ${showSamples ? 'rotate-180' : ''}`} />
           </button>
 
           {showSamples && (
@@ -131,10 +130,10 @@ export default function PasswordInput({
           <button
             type="button"
             onClick={onOpenPassphrase}
-            className="lab-button flex items-center gap-2"
+            className="lab-button lab-generate-button flex items-center gap-2"
             aria-haspopup="dialog"
           >
-            <Icon name="words" /> <span>مولّد عبارات المرور</span>
+            <Icon name="wand" /> <span>مولّد عبارات المرور</span>
           </button>
         )}
       </div>

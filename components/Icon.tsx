@@ -2,6 +2,11 @@ import type { SVGProps } from 'react';
 
 const paths = {
   warning: 'M12 3 2 21h20L12 3Zm0 6v5m0 3v.1',
+  lock: 'M6 10V7a6 6 0 0 1 12 0v3M5 10h14v12H5zM12 15v3',
+  layers: 'm12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+  chevronDown: 'm6 9 6 6 6-6',
+  chevronLeft: 'm15 6-6 6 6 6',
+  wand: 'm15 8 3 3M3 21l3 1L21 7l-4-4L3 18v3ZM6 3v4M4 5h4m11 11v4m-2-2h4',
   eye: 'M2 12s3-6 10-6 10 6 10 6-3 6-10 6-10-6-10-6ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   eyeOff: 'm3 3 18 18M10 6a11 11 0 0 1 2 0c7 0 10 6 10 6a14 14 0 0 1-3 3M6 7a14 14 0 0 0-4 5s3 6 10 6c1 0 3-.3 4-1M10 10a3 3 0 0 0 4 4',
   clear: 'M9 4h6m-12 3h18M6 7l1 14h10l1-14M10 11v6m4-6v6',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { characterSets, guessRates, simulateGuessing, formatPossibilities, formatDuration } from '@/utils/guessing';
 
 const presets = [
@@ -9,6 +9,8 @@ const presets = [
   { label: 'أحرف عشوائية أكثر', length: 16, size: 62, rate: 1000 },
 ] as const;
 const chartLengths = [1, 8, 16, 24, 32];
+const allLengths = Array.from({ length: 32 }, (_, index) => index + 1);
+const logTicks = [0, 16, 32, 48, 64];
 const formatNumber = new Intl.NumberFormat('en-US');
 
 export default function GuessingSimulation() {
@@ -18,9 +20,11 @@ export default function GuessingSimulation() {
   const { possibilities, average, maximum } = simulateGuessing(length, size, rate);
   const avgTime = formatDuration(average);
   const maxTime = formatDuration(maximum);
-  const ceiling = Math.ceil(32 * Math.log10(94) / 16) * 16;
-  const x = (value: number) => 48 + (value - 1) * 312 / 31;
-  const y = (value: number) => 126 - value * 108 / ceiling;
+  const logPerCharacter = Math.log10(size);
+  const barCounts = useMemo(
+    () => allLengths.map(value => formatPossibilities(BigInt(size) ** BigInt(value))),
+    [size],
+  );
 
   return (
     <section className="simulation" aria-labelledby="simulation-heading">
@@ -60,7 +64,8 @@ export default function GuessingSimulation() {
         يُقصد بالأحرف هنا الحروف والأرقام والرموز بحسب المجموعة المختارة. أوسع مجموعة تضم 94 عنصرًا مطبوعًا من ASCII دون المسافة.
         المجموعات مبسّطة ولا تغطّي كل عناصر Unicode. السرعات افتراضية للتعلّم.
       </p>
-      <div className="simulation-formula lab-surface">
+      <div className="simulation-summary lab-surface">
+      <div className="simulation-formula">
         <p>معادلة عدد الاحتمالات <bdi dir="ltr">N = C<sup>L</sup></bdi></p>
         <p className="lab-muted text-sm">
           <bdi>N</bdi> عدد الاحتمالات، و<bdi>C</bdi> عدد الأحرف المحتملة، و<bdi>L</bdi> طول كلمة المرور.
@@ -69,27 +74,40 @@ export default function GuessingSimulation() {
           <bdi dir="ltr">{size}<sup>{length}</sup> = {formatPossibilities(possibilities)}</bdi>
         </p>
       </div>
-      <dl className="simulation-results lab-surface" aria-live="polite">
+      <dl className="simulation-results" aria-live="polite">
         <div><dt>أحرف المجموعة</dt><dd>{size}</dd></div>
         <div><dt>إجمالي الاحتمالات</dt><dd><bdi dir="ltr">{formatPossibilities(possibilities)}</bdi></dd></div>
         <div><dt>متوسط الزمن النظري</dt><dd><bdi dir="ltr">{avgTime.value}</bdi> {avgTime.label}</dd></div>
         <div><dt>زمن تجربة جميع الاحتمالات</dt><dd><bdi dir="ltr">{maxTime.value}</bdi> {maxTime.label}</dd></div>
       </dl>
+      </div>
       <figure className="simulation-chart">
         <figcaption className="font-bold">الاحتمالات بحسب الطول</figcaption>
         <p className="lab-muted text-sm">المحور الرأسي يعرض عدد الاحتمالات بمقياس لوغاريتمي. كل خطوة رأسية تمثّل ضرب العدد في 10 أس 16.</p>
-        <svg viewBox="0 0 376 158" role="img"
-          aria-label={`رسم الاحتمالات على مقياس لوغاريتمي. الطول المحدد ${length} والاحتمالات ${formatPossibilities(possibilities)}`}>
-          {[0, 16, 32, 48, 64].map((exp) => (
-            <g key={exp}>
-              <line x1="48" x2="360" y1={y(exp)} y2={y(exp)} className="simulation-grid" />
-              <text x="43" y={y(exp) + 3} textAnchor="end" direction="ltr">10^{exp}</text>
-            </g>
+        <div className="simulation-bars" dir="ltr" role="group" aria-label="الأعمدة اللوغاريتمية للأطوال من 1 إلى 32">
+          {logTicks.map(tick => (
+            <div aria-hidden="true" className="simulation-gridline" key={tick} style={{ bottom: `${tick / 64 * 100}%` }}>
+              <span>10<sup>{tick}</sup></span>
+            </div>
           ))}
-          {chartLengths.map((value) => <text key={value} x={x(value)} y="145" textAnchor="middle">{value}</text>)}
-          <path d={`M ${x(1)} ${y(Math.log10(size))} L ${x(32)} ${y(32 * Math.log10(size))}`} className="simulation-curve" />
-          <circle cx={x(length)} cy={y(length * Math.log10(size))} r="5" className="simulation-point" />
-        </svg>
+          {allLengths.map(value => (
+            <button key={value} type="button" className="simulation-bar" aria-label={`الطول ${value}`}
+              aria-pressed={length === value} tabIndex={length === value ? 0 : -1}
+              title={`الطول ${value} · ${barCounts[value - 1]}`}
+              onClick={() => setLength(value)}
+              onKeyDown={event => {
+                const next = { ArrowLeft: value - 1, ArrowRight: value + 1, Home: 1, End: 32 }[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                const target = Math.min(32, Math.max(1, next));
+                setLength(target);
+                event.currentTarget.parentElement?.querySelectorAll('button')[target - 1]?.focus();
+              }}>
+              <span aria-hidden="true" className="simulation-bar-fill" style={{ height: `${value * logPerCharacter / 64 * 100}%` }} />
+              {chartLengths.includes(value) && <span className="simulation-bar-tick" aria-hidden="true">{value}</span>}
+            </button>
+          ))}
+        </div>
         <p className="lab-muted text-center text-sm">طول كلمة المرور (المحور الأفقي)</p>
         <div className="lab-tools" role="group" aria-label="اختيار طول من الرسم">
           {chartLengths.map((value) => (
@@ -99,7 +117,7 @@ export default function GuessingSimulation() {
       </figure>
       <div className="simulation-explanation">
         <p>كل موضع إضافي يضرب عدد الاحتمالات في <strong>{size}</strong>. اختيار الأحرف عشوائيًا يجعل الأنماط المتوقعة أقل احتمالًا.</p>
-        <p>يظهر الخط مستقيمًا لأن المقياس اللوغاريتمي يمثّل الضرب المتكرر بخطوات متساوية، بينما يزداد عدد الاحتمالات بصورة أسية.</p>
+        <p>تزداد ارتفاعات الأعمدة بخطوات متساوية على المقياس اللوغاريتمي، بينما يزداد عدد الاحتمالات بصورة أسية.</p>
         <p>تفترض المحاكاة اختيارًا عشوائيًا مستقلًا لكل حرف وتجربة الاحتمالات دون تكرار. قد تُخمّن كلمة طويلة متوقعة أو مبنية على كلمات شائعة أسرع بكثير من هذه النتائج النظرية.</p>
       </div>
     </section>

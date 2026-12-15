@@ -10,6 +10,7 @@ import Modal from '@/components/Modal';
 import Icon from '@/components/Icon';
 import GuessingSimulation from '@/components/GuessingSimulation';
 import MatrixBackground from '@/components/MatrixBackground';
+import CircuitDecoration from '@/components/CircuitDecoration';
 import { version } from '@/package.json';
 
 const tabs = [
@@ -95,7 +96,7 @@ export default function Home() {
 
   return (
     <div className={containerClasses}>
-      {hackerMode && <MatrixBackground paused={matrixPaused} />}
+      {hackerMode ? <MatrixBackground paused={matrixPaused} /> : <CircuitDecoration />}
       <div className="lab-shell">
         <header className="lab-heading">
           <h1>مختبر كلمات المرور</h1>
@@ -154,13 +155,14 @@ export default function Home() {
               setShowNotes={setShowNotes}
             />
             <button type="button" className="lab-tool lab-with-icon" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
-              <Icon name="info" /> حول المشروع
+              <Icon name="info" /> <span className="lab-tool-label">حول المشروع</span>
             </button>
             {hackerMode && (
               <button type="button" className="lab-tool lab-with-icon matrix-toggle"
                 aria-label="إيقاف حركة الخلفية" aria-pressed={matrixPaused}
                 onClick={() => setMatrixPaused(value => !value)}>
-                <Icon name={matrixPaused ? 'play' : 'pause'} /> {matrixPaused ? 'شغّل حركة الخلفية' : 'أوقف حركة الخلفية'}
+                <Icon name={matrixPaused ? 'play' : 'pause'} />
+                <span className="lab-tool-label">{matrixPaused ? 'شغّل حركة الخلفية' : 'أوقف حركة الخلفية'}</span>
               </button>
             )}
             {fullscreenError && <p role="alert" className="text-sm">يتعذّر فتح ملء الشاشة في هذا المتصفح.</p>}

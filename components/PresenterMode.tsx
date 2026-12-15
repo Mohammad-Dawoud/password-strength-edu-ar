@@ -36,7 +36,7 @@ export default function PresenterMode({
         aria-pressed={presenterMode}
         aria-label={presenterMode ? 'إيقاف تكبير النص' : 'تكبير النص'}
       >
-        <Icon name="text" /> تكبير النص
+        <Icon name="text" /> <span className="lab-tool-label">تكبير النص</span>
       </button>
 
       <button
@@ -45,7 +45,7 @@ export default function PresenterMode({
         aria-pressed={hackerMode}
         title={hackerMode ? 'المظهر الداكن مفعّل' : 'المظهر الفاتح مفعّل'}
       >
-        <Icon name={hackerMode ? 'sun' : 'moon'} /> تغيير المظهر
+        <Icon name={hackerMode ? 'sun' : 'moon'} /> <span className="lab-tool-label">تغيير المظهر</span>
       </button>
 
       {/* Fullscreen Toggle */}
@@ -55,7 +55,7 @@ export default function PresenterMode({
         aria-pressed={isFullscreen}
         aria-label={isFullscreen ? 'إنهاء ملء الشاشة' : 'تشغيل ملء الشاشة'}
       >
-        <Icon name="fullscreen" /> {isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}
+        <Icon name="fullscreen" /> <span className="lab-tool-label">{isFullscreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}</span>
       </button>
       <button
         onClick={() => setShowNotes(!showNotes)}
@@ -63,7 +63,7 @@ export default function PresenterMode({
         aria-expanded={showNotes}
         aria-controls="speaker-notes"
       >
-        <Icon name="notes" /> ملاحظات مقدّم العرض
+        <Icon name="notes" /> <span className="lab-tool-label">ملاحظات مقدّم العرض</span>
       </button>
     </div>
   );

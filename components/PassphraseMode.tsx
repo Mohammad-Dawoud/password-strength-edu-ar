@@ -85,9 +85,7 @@ export default function PassphraseMode({
   }, [examplePassphrase, setPassword]);
 
   return (
-    <div
-      className={`p-4 rounded-lg lab-surface`}
-    >
+    <div className="lab-generator p-4 rounded-lg lab-surface">
       <h3
         className={`font-semibold mb-3 ${textClasses} ${
           presenterMode ? 'text-presenter-lg' : 'text-lg'
@@ -171,9 +169,7 @@ export default function PassphraseMode({
 
       {/* Generated passphrase display */}
       {examplePassphrase && (
-        <div
-          className={`p-4 rounded-lg mb-4 bg-white border border-purple-300`}
-        >
+        <div className="lab-generated-phrase p-4 rounded-lg mb-4 bg-white border border-purple-300">
           <p
             className={`font-mono ${textClasses} ${
               presenterMode ? 'text-presenter-base' : 'text-lg'

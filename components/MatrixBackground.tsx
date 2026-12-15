@@ -5,8 +5,8 @@ import { useEffect, useRef } from 'react';
 const rowHeight = 21;
 const frameInterval = 1000 / 30;
 const colors = [
-  'rgba(0, 184, 92, .06)', 'rgba(0, 184, 92, .11)', 'rgba(0, 220, 112, .17)',
-  'rgba(0, 255, 136, .24)', 'rgba(67, 255, 159, .36)', 'rgba(161, 255, 202, .57)',
+  'rgba(12, 255, 128, .035)', 'rgba(12, 255, 128, .07)', 'rgba(12, 255, 128, .11)',
+  'rgba(12, 255, 128, .17)', 'rgba(52, 255, 158, .24)', 'rgba(142, 255, 193, .39)',
 ];
 
 interface Column {
@@ -65,7 +65,7 @@ export default function MatrixBackground({ paused }: { paused: boolean }) {
       canvas.width = Math.ceil(width * dpr);
       canvas.height = Math.ceil(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const spacing = Math.max(24, Math.ceil(width / 76));
+      const spacing = Math.max(26, Math.ceil(width / 52));
       columns = Array.from({ length: Math.ceil(width / spacing) }, (_, index) =>
         makeColumn(index * spacing + Math.floor(Math.random() * 8), (Math.random() * 1.33 - 0.1) * height));
       if (!document.hidden) paint();

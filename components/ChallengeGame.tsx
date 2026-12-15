@@ -162,7 +162,7 @@ export default function ChallengeGame({
   const strongestPasswords = rankedPasswords.filter((pw) => pw.tiedRanks.includes(1));
 
   return (
-    <div className="space-y-6">
+    <div className="lab-challenge space-y-6">
       <div className="text-center">
         <h2
           className={`font-bold mb-2 ${textClasses} ${
@@ -184,10 +184,13 @@ export default function ChallengeGame({
       </div>
 
       {/* Password cards */}
-      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
+      <div className="lab-challenge-grid grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
         {displayOrder.map((pw, index) => (
           <div
             key={`${roundKey}-${index}`}
+            data-outcome={revealed && selectedRanks[index] !== undefined
+              ? pw.tiedRanks.includes(selectedRanks[index]) ? 'correct' : 'incorrect'
+              : undefined}
             className={`${cardClasses} ${
               revealed
                 ? pw.tiedRanks.includes(1)
@@ -206,7 +209,7 @@ export default function ChallengeGame({
             </p>
 
             {/* Rank buttons */}
-            <div className="flex flex-wrap items-center gap-2 mb-3">
+            <div className="lab-ranks flex flex-wrap items-center justify-center gap-2 mb-3">
               <span className={`${mutedClasses} ${presenterMode ? 'text-sm' : 'text-xs'} me-2`}>
                 ترتيبك: {selectedRanks[index] ?? "—"}
               </span>

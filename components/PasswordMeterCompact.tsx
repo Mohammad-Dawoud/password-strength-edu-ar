@@ -69,6 +69,7 @@ export default function PasswordMeterCompact({
           <span className="lab-count">
             <bdi dir="ltr">{checksPass}/{totalChecks}</bdi>
           </span>
+          <Icon name="chevronLeft" className="lab-action-arrow" />
         </button>
 
         <button
@@ -82,6 +83,7 @@ export default function PasswordMeterCompact({
               {strengthResult.suggestions.length}
             </span>
           )}
+          <Icon name="chevronLeft" className="lab-action-arrow" />
         </button>
 
         <button
@@ -93,6 +95,7 @@ export default function PasswordMeterCompact({
           <span className="lab-count">
             {patterns.length}
           </span>
+          <Icon name="chevronLeft" className="lab-action-arrow" />
         </button>
       </div>
 
