@@ -210,12 +210,13 @@ test('detects common words and patterns in Arabic, English and mixed text', () =
 });
 
 test('uses stated rates and formats durations with at most two significant digits', () => {
-  assert.deepEqual(Object.values(guessScenarios).map(({ rate }) => rate), [100 / 3600, 10, 1e4, 1e10]);
-  assert.equal(formatGuessDuration(450_000, 'slow'), '٤٥ ثانية');
-  assert.equal(formatGuessDuration(31 * 86400 * 1e4, 'slow'), '٣١ يومًا');
-  assert.equal(formatGuessDuration(7 * 365 * 86400 * 1e4, 'slow'), '٧ سنوات');
-  assert.equal(formatGuessDuration(4.2e6 * 365 * 86400 * 1e4, 'slow'), '٤٫٢ مليون سنة');
-  assert.equal(formatGuessDuration(1, 'fast'), 'أقل من ١ مللي ثانية');
+  assert.deepEqual(Object.values(guessScenarios).map(({ rate }) => rate), [1e10, 1e4, 10, 100 / 3600]);
+  assert.equal(guessScenarios.slow.speed, '10,000 محاولة/ثانية');
+  assert.equal(formatGuessDuration(450_000, 'slow'), '45 ثانية');
+  assert.equal(formatGuessDuration(31 * 86400 * 1e4, 'slow'), '31 يومًا');
+  assert.equal(formatGuessDuration(7 * 365 * 86400 * 1e4, 'slow'), '7 سنوات');
+  assert.equal(formatGuessDuration(4.2e6 * 365 * 86400 * 1e4, 'slow'), '4.2 مليون سنة');
+  assert.equal(formatGuessDuration(1, 'fast'), 'أقل من 1 مللي ثانية');
   assert.match(formatGuessDuration(1e100, 'slow'), /سنة$/);
   assert.equal(formatGuessDuration(Infinity, 'slow'), 'التقدير خارج نطاق النموذج');
 });

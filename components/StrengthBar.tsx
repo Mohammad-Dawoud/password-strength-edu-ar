@@ -121,8 +121,31 @@ export default function StrengthBar({ result, password, presenterMode }: Strengt
       </div>
       <Modal isOpen={showTimeInfo} onClose={() => setShowTimeInfo(false)}
         title="كيف نقدّر زمن التخمين؟" presenterMode={presenterMode}>
-        <p>نقسم عدد المحاولات المقدّر على السرعة المفترضة للسيناريو. يتأثر الزمن الفعلي بالأنماط وحدود المحاولات وطريقة حماية كلمة المرور والعتاد.</p>
-        <p className="mt-3">يُحسب التقدير محليًا لأمثلة يصل طولها إلى ١٠٠ وحدة نصية، وقد يتكوّن الرمز الواحد من أكثر من وحدة.</p>
+        <div className="text-start">
+          <p className="font-semibold">الزمن التقديري = عدد التخمينات المقدّر ÷ سرعة التخمين</p>
+          <p className="mt-3">في سيناريوهات تسجيل الدخول، تمر كل محاولة عبر صفحة الموقع. وفي سيناريوهات البصمات، يفترض المختبر أن نسخة من البصمات قد تسرّبت، وأن المخمّن يقارن بها تخميناته على جهازه.</p>
+          <dl className="mt-3 space-y-2">
+            <div>
+              <dt className="font-semibold">{guessScenarios.fast.label} · {guessScenarios.fast.speed}</dt>
+              <dd>يفترض أن طريقة إنشاء البصمة سريعة، فيمكن اختبار تخمينات كثيرة على الجهاز.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">{guessScenarios.slow.label} · {guessScenarios.slow.speed}</dt>
+              <dd>يفترض أن البصمة أُنشئت بطريقة تجعل اختبار كل تخمين أبطأ. هذا هو السيناريو الافتراضي.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">{guessScenarios.online.label} · {guessScenarios.online.speed}</dt>
+              <dd>تستقبل صفحة الدخول المحاولات تباعًا من دون حد إضافي في هذا السيناريو.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">{guessScenarios.throttled.label} · {guessScenarios.throttled.speed}</dt>
+              <dd>يحدّ الموقع من عدد المحاولات في الساعة، فيزداد الزمن لنفس عدد التخمينات.</dd>
+            </div>
+          </dl>
+          <p className="mt-3">تختلف النتائج كثيرًا لأن سرعة التخمين تختلف بين السيناريوهات. درجة القوة تحسبها خوارزمية المقياس، ويحسب نموذج مستقل عدد التخمينات الذي يُستخدم لتقدير الزمن.</p>
+          <p className="mt-3">السرعات افتراضات تعليمية، والزمن الفعلي قد يختلف حسب الموقع وطريقة حماية البصمة والجهاز. كل السيناريوهات محاكاة حسابية تجري على جهازك دون اتصال بالإنترنت.</p>
+          <p className="mt-3">يشمل التقدير أمثلة يصل طولها إلى 100 وحدة نصية، وقد يتكوّن الرمز الواحد من أكثر من وحدة.</p>
+        </div>
       </Modal>
     </section>
   );

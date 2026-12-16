@@ -1,10 +1,10 @@
 export const MAX_GUESS_INPUT = 100;
 
 export const guessScenarios = {
-  throttled: { label: 'عبر الإنترنت مع تقييد المحاولات', rate: 100 / 3600, speed: '١٠٠ محاولة/ساعة' },
-  online: { label: 'عبر الإنترنت دون تقييد', rate: 10, speed: '١٠ محاولات/ثانية' },
-  slow: { label: 'دون اتصال بتجزئة بطيئة', rate: 10_000, speed: '١٠٬٠٠٠ محاولة/ثانية' },
-  fast: { label: 'دون اتصال بتجزئة سريعة', rate: 10_000_000_000, speed: '١٠٬٠٠٠٬٠٠٠٬٠٠٠ محاولة/ثانية' },
+  fast: { label: 'تخمين سريع لبصمات مسرّبة', rate: 10_000_000_000, speed: '10 مليارات محاولة/ثانية' },
+  slow: { label: 'تخمين بطيء لبصمات محمية', rate: 10_000, speed: '10,000 محاولة/ثانية' },
+  online: { label: 'تسجيل دخول دون قيود', rate: 10, speed: '10 محاولات/ثانية' },
+  throttled: { label: 'تسجيل دخول مع تقييد المحاولات', rate: 100 / 3600, speed: '100 محاولة/ساعة' },
 } as const;
 
 export type GuessScenario = keyof typeof guessScenarios;
@@ -25,8 +25,8 @@ const durationUnits = [
   [0.001, 'مللي ثانية', 'مللي ثانية'],
 ] as const;
 
-const arabicNumber = new Intl.NumberFormat('ar-u-nu-arab', { maximumSignificantDigits: 2 });
-const scientific = new Intl.NumberFormat('ar-u-nu-arab', {
+const durationNumber = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 });
+const scientific = new Intl.NumberFormat('en-US', {
   notation: 'scientific', maximumSignificantDigits: 2,
 });
 
@@ -34,10 +34,10 @@ export function formatGuessDuration(guesses: number, scenario: GuessScenario): s
   if (!Number.isFinite(guesses) || guesses < 1) return 'التقدير خارج نطاق النموذج';
   const seconds = guesses / guessScenarios[scenario].rate;
   if (!Number.isFinite(seconds)) return 'التقدير خارج نطاق النموذج';
-  if (seconds < 0.001) return 'أقل من ١ مللي ثانية';
+  if (seconds < 0.001) return 'أقل من 1 مللي ثانية';
   if (seconds >= year * 1e12) return `${scientific.format(seconds / year)} سنة`;
 
   const [factor, unit, plural] = durationUnits.find(([scale]) => seconds >= scale) ?? durationUnits[8];
   const value = Number((seconds / factor).toPrecision(2));
-  return `${arabicNumber.format(value)} ${Number.isInteger(value) && value >= 3 && value <= 10 ? plural : unit}`;
+  return `${durationNumber.format(value)} ${Number.isInteger(value) && value >= 3 && value <= 10 ? plural : unit}`;
 }
