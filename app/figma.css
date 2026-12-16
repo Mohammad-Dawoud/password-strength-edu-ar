@@ -532,6 +532,15 @@
 .lab-mobile-exhibit-host { padding: 5px 10px; border-radius: 8px; background: #fff; }
 .lab-mobile-exhibit-host img { display: block; }
 
+/* Netlify adds this fixed iframe after deployment. Leave room for its badge
+   while keeping the bundled wordmark available on local and cached pages. */
+body:has(#nl-badge-frame[data-nl-ready]) .lab-mobile-exhibit {
+  padding-block-end: 104px;
+}
+body:has(#nl-badge-frame[data-nl-ready]) .lab-mobile-exhibit-host {
+  display: none;
+}
+
 .lab-offline-tools {
   box-sizing: border-box;
   inline-size: 100%;
@@ -563,6 +572,10 @@
     inline-size: 88px;
     margin: 0;
     padding: 0;
+  }
+  body:has(#nl-badge-frame[data-nl-ready]) .lab-mobile-exhibit {
+    bottom: 104px;
+    padding-block-end: 0;
   }
   .lab-mobile-exhibit-card { flex-direction: column; }
 }

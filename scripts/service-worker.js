@@ -4,6 +4,30 @@ const cacheName = prefix + BUILD;
 const files = new Map(PRECACHE);
 const matchOptions = { ignoreVary: true };
 
+async function digestOf(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifiedResponse(path, response, expected) {
+  const bytes = await response.clone().arrayBuffer();
+  if (await digestOf(bytes) === expected) return response;
+  if (path.endsWith('.html')) {
+    // Netlify adds its hosting comment and public HUD after the build. Store
+    // only the original HTML, and require its exact build hash even here.
+    const html = new TextDecoder().decode(bytes);
+    const original = html
+      .replace(/\r?\n<!-- This site is hosted on Netlify\.[\s\S]*?Netlify hosting facts for this site:[^\r\n]*?-->\r?\n?/, '')
+      .replace(/<script async src="\/\.netlify\/scripts\/hud\?variant=public" data-nf-variant="public" data-netlify-site-id="[0-9a-f-]+" data-app-host="app\.netlify\.com" data-account-tier="[a-z-]+"><\/script>\s*$/, '');
+    if (original !== html && await digestOf(new TextEncoder().encode(original)) === expected) {
+      const headers = new Headers(response.headers);
+      for (const name of ['content-encoding', 'content-length', 'etag']) headers.delete(name);
+      return new Response(original, { headers });
+    }
+  }
+  throw new Error(`Build mismatch: ${path}`);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
@@ -14,10 +38,7 @@ self.addEventListener('install', (event) => {
           const url = new URL(path, self.location.origin);
           const response = await fetch(url, { cache: 'reload', redirect: 'error' });
           if (!response.ok || response.type !== 'basic') throw new Error(`Unavailable: ${path}`);
-          const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
-          const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-          if (actual !== expected) throw new Error(`Build mismatch: ${path}`);
-          await cache.put(url, response);
+          await cache.put(url, await verifiedResponse(path, response, expected));
         }));
         const failure = batch.find(result => result.status === 'rejected');
         if (failure) throw failure.reason;
