@@ -22,7 +22,7 @@ const types = {
 };
 const contentSecurityPolicy = [
   "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
-  "connect-src 'self'", "font-src 'self'", "img-src 'self' data:", "object-src 'none'",
+  "connect-src 'self'", "worker-src 'self'", "font-src 'self'", "img-src 'self' data:", "object-src 'none'",
   "base-uri 'none'", "frame-ancestors 'none'", "form-action 'none'",
 ].join('; ');
 

@@ -2,7 +2,7 @@
 
 قدّم ملفات `out/` من أصل مستقل عبر HTTPS عند النشر. قدّم ملف `404.html` باستجابة 404 للصفحات المفقودة. لعرض النسخة محليًا دون إنترنت، يكفي خادم ملفات مربوط بـ `127.0.0.1`. التوليد العشوائي يحتاج إلى سياق آمن يتوفر مع HTTPS أو عنوان الاسترجاع المحلي في Chrome.
 
-تعمل المدخلات والقيم المولّدة في ذاكرة مكوّنات React داخل التبويب. لا يرسل المقياس الكلمات أو بصماتها، ولا يستخدم التطبيق مخزناً دائماً أو تحليلات. يكتب زر «نسخ» القيمة إلى حافظة النظام عند طلب المستخدم؛ تخضع الحافظة وسجلّها لإعدادات النظام. حُذف عميل Have I Been Pwned غير المستخدم، ولا يمر أي نص مدخل إلى `dangerouslySetInnerHTML`. الخطوط والسكريبتات والأنماط محلية. يفتح الزائر رابط GitHub داخل «حول المشروع» باختياره.
+تعمل المدخلات والقيم المولّدة في ذاكرة مكوّنات React داخل التبويب. لا يرسل المقياس الكلمات أو بصماتها، ولا يحفظ مدخلات المستخدم أو نتائجه خارج التبويب. يخزّن عامل الخدمة ملفات البناء الثابتة فقط في ذاكرة مؤقتة خاصة بكل بناء. يكتب زر «نسخ» القيمة إلى حافظة النظام عند طلب المستخدم؛ تخضع الحافظة وسجلّها لإعدادات النظام. حُذف عميل Have I Been Pwned غير المستخدم، ولا يمر أي نص مدخل إلى `dangerouslySetInnerHTML`. الخطوط والسكريبتات والأنماط محلية. يفتح الزائر رابط GitHub داخل «حول المشروع» باختياره.
 
 يخدم التوزيع المحمول الملفات من `127.0.0.1` فقط، ويطبّق ترويسات الحماية أدناه و`Cache-Control: no-store`. يستخدم المولّد Web Crypto في متصفح حديث على هذا العنوان. تفصل اختبارات العزل بين طلبات الصفحة واتصالات Chrome الخلفية. [دليل التشغيل المحلي](portable-operations-ar.md)
 
@@ -11,7 +11,7 @@
 طبّق الترويسات في خادم الملفات أو إعدادات المستضيف. هذا مثال للتصدير الحالي، ويبدأ اختبارُه على الاستضافة المقصودة باستخدام `Content-Security-Policy-Report-Only` قبل الإنفاذ.
 
 ```http
-Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 Permissions-Policy: camera=(), microphone=(), geolocation=(), fullscreen=(self)
