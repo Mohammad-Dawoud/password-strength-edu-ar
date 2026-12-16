@@ -7,7 +7,7 @@
 [![المشروع الأصلي يذكر MIT](https://img.shields.io/badge/upstream-MIT-64748b)](docs/licenses-and-sources.md)
 ![التطبيق يعمل دون إنترنت](https://img.shields.io/badge/runtime-offline-047857)
 
-[تنزيل النسخة المحمولة](https://github.com/Mohammad-Dawoud/password-strength-edu-ar/releases/download/v1.2.0/Password-Security-Lab-v1.2.0.zip) · [دليل الطلاب ومقدّمي العرض](docs/student-presenter-guide-ar.md) · [سجل التغييرات](CHANGELOG.md)
+[**تجربة المشروع مباشرة**](https://passwordlabar.netlify.app) · [تنزيل النسخة المحمولة](https://github.com/Mohammad-Dawoud/password-strength-edu-ar/releases/download/v1.2.0/Password-Security-Lab-v1.2.0.zip) · [دليل الطلاب ومقدّمي العرض](docs/student-presenter-guide-ar.md) · [سجل التغييرات](CHANGELOG.md)
 
 ## ماذا يتعلّم الطالب؟
 
