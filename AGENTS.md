@@ -1,40 +1,9 @@
-# Agent Instructions
+# تعليمات العمل على المشروع
 
-This project uses **bd** (beads) for issue tracking. Run `bd onboard` to get started.
-
-## Quick Reference
-
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --status in_progress  # Claim work
-bd close <id>         # Complete work
-bd sync               # Sync with git
-```
-
-## Landing the Plane (Session Completion)
-
-**When ending a work session**, you MUST complete ALL steps below. Work is NOT complete until `git push` succeeds.
-
-**MANDATORY WORKFLOW:**
-
-1. **File issues for remaining work** - Create issues for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **PUSH TO REMOTE** - This is MANDATORY:
-   ```bash
-   git pull --rebase
-   bd sync
-   git push
-   git status  # MUST show "up to date with origin"
-   ```
-5. **Clean up** - Clear stashes, prune remote branches
-6. **Verify** - All changes committed AND pushed
-7. **Hand off** - Provide context for next session
-
-**CRITICAL RULES:**
-- Work is NOT complete until `git push` succeeds
-- NEVER stop before pushing - that leaves work stranded locally
-- NEVER say "ready to push when you are" - YOU must push
-- If push fails, resolve and retry until it succeeds
-
+- اعمل محليًا على Windows دون GitHub Codespaces.
+- اطلب موافقة المستخدم قبل رفع أي تغييرات إلى مستودع بعيد، أو نشر المشروع، أو تعديل الإصدار المستقر، أو استبدال الحزمة المحمولة.
+- حافظ على البنية التقنية الحالية وخصوصية المستخدم والعمل دون إنترنت.
+- التزم بنطاق الطلب، واقرأ الملفات ذات الصلة فقط. تجنّب التحسينات الجانبية وإعادة تحليل المشروع كاملًا لكل تعديل.
+- اختبر بقدر يناسب التغيير. شغّل الاختبارات الشاملة عند تعديل المنطق الأساسي وقبل اعتماد أي إصدار.
+- أعد تثبيت الاعتماديات أو حدّثها عند وجود حاجة فعلية فقط.
+- التقط لقطات شاشة أو أعدّ تقارير تفصيلية عند طلبها فقط. قدّم ملخصًا للتغييرات والاختبارات التي أجريتها وأي مشكلات متبقية.
