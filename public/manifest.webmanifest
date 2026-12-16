@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "مختبر كلمات المرور",
+  "short_name": "مختبر كلمات المرور",
+  "description": "مختبر تعليمي تفاعلي لفهم قوة كلمات المرور وتجربة محاكاة التخمين.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#112446",
+  "icons": [
+    { "src": "/icons/lab-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/lab-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

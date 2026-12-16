@@ -532,6 +532,29 @@
 .lab-mobile-exhibit-host { padding: 5px 10px; border-radius: 8px; background: #fff; }
 .lab-mobile-exhibit-host img { display: block; }
 
+.lab-offline-tools {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 5px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-card);
+  color: var(--color-muted);
+  font-size: .76em;
+  line-height: 1.4;
+  text-align: center;
+}
+.lab-offline-tools[data-cache-state="ready"] .lab-offline-status { color: var(--result-success); }
+.lab-offline-tools[data-cache-state="error"] .lab-offline-status { color: var(--result-error); }
+.lab-offline-tools button {
+  margin-block-start: 5px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: var(--color-soft);
+  color: var(--color-accent);
+  font-weight: 750;
+}
+
 @media (min-width: 1161px) and (min-height: 448px) {
   .lab-mobile-exhibit {
     position: fixed;

@@ -12,6 +12,7 @@ import Icon from '@/components/Icon';
 import GuessingSimulation from '@/components/GuessingSimulation';
 import MatrixBackground from '@/components/MatrixBackground';
 import CircuitDecoration from '@/components/CircuitDecoration';
+import OfflineStatus from '@/components/OfflineStatus';
 import { version } from '@/package.json';
 
 const tabs = [
@@ -218,6 +219,7 @@ export default function Home() {
         </Modal>
       </div>
       <aside className="lab-mobile-exhibit" aria-label="تجربة المختبر على الهاتف">
+        <OfflineStatus />
         <a className="lab-mobile-exhibit-card" href="https://passwordlabar.netlify.app"
           target="_blank" rel="noopener noreferrer">
           <Image src="/exhibit-mobile-qr.svg" width={111} height={111} alt="" />
