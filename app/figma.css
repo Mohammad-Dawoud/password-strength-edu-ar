@@ -173,21 +173,46 @@
 .lab .lab-result-label { color: var(--color-text); font-size: 1.22em; font-weight: 800; }
 .lab .lab-result .lab-strength-label { font-size: 1.8em; line-height: 1.5; }
 .lab .lab-time .lab-strength-label, .lab-clock { color: var(--color-accent); }
-.lab .lab-time-hint { margin-block-start: 5px; font-size: .91em; }
+.lab .lab-time-hint { margin-block-start: 5px; font-size: .91em; line-height: 1.25; }
 .lab-time-title { display: flex; align-items: center; justify-content: center; gap: .4em; }
 .lab-time-info { display: grid; place-items: center; padding: .2em; color: var(--color-accent); }
 .lab-time-info svg { inline-size: 1.15em; block-size: 1.15em; }
-.lab-time-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: .2em .6em;
-  max-inline-size: 100%;
+.lab-time-settings {
+  position: relative;
+  inline-size: min(100%, 20rem);
+  margin-block-start: .12em;
+  line-height: 1.28;
 }
-.lab .lab-time-controls .lab-time-hint { margin: 0; }
+.lab-time-settings summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  padding: .18em .3em;
+  color: var(--color-accent);
+  cursor: pointer;
+  font-size: .82em;
+}
+.lab-time-settings summary::-webkit-details-marker { display: none; }
+.lab-time-settings summary svg { inline-size: 1em; block-size: 1em; }
+.lab-time-settings[open] summary svg { rotate: 180deg; }
+.lab-time-controls {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  inset-block-start: calc(100% + .3em);
+  display: grid;
+  justify-items: center;
+  gap: .5em;
+  padding: .65em;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-card);
+  box-shadow: var(--panel-shadow);
+}
+.lab-time-controls button { color: var(--color-accent); font-size: .82em; padding: .24em; }
 .lab-time-scenario {
-  max-inline-size: 100%;
+  inline-size: 100%;
+  min-inline-size: 0;
   padding: .16em .45em;
   border: 1px solid var(--color-border);
   border-radius: 7px;
@@ -195,7 +220,11 @@
   color: var(--color-text);
   font-size: .87em;
 }
-.lab .lab-time .lab-time-value { overflow-wrap: anywhere; }
+.lab .lab-result .lab-time .lab-time-value {
+  font-size: 1.9em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
 .lab-strength [role="progressbar"] { inline-size: 100%; }
 .lab .lab-result[data-strength="0"] { --strength-text: var(--result-error); }
 .lab .lab-result[data-strength="1"] { --strength-text: #a65312; }
@@ -566,7 +595,7 @@
     & .lab-result .lab-strength-label { font-size: 1.58em; line-height: 1.25; }
     & .lab-result .lab-dial { inline-size: min(88%, clamp(200px, calc(46dvh - 106px), 390px)); margin-block: 7px 2px; }
     & .lab-result .lab-score strong { font-size: clamp(2.25em, calc(4.1dvh + .85em), 3.4em); }
-    & .lab-result .lab-clock { inline-size: clamp(105px, calc(32dvh - 100px), 245px); margin-block: 6px; }
+    & .lab-result .lab-clock { inline-size: clamp(105px, calc(40dvh - 182px), 245px); margin-block: 5px; }
     & .lab-time-hint { margin-block-start: 2px; }
     & .lab-examples .lab-button, & .lab-meter > .lab-button, & .lab-action {
       min-block-size: clamp(44px, calc(5.7dvh + 4px), 64px);

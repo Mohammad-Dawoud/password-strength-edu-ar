@@ -23,6 +23,7 @@ const strengthLimits = [
 
 const segments = Array.from({ length: 50 }, (_, index) => index * 3.6 + 1.8);
 const graduations = Array.from({ length: 21 }, (_, index) => index);
+const defaultScenario = 'slow';
 
 function StrengthDial({ score }: { score: number }) {
   const id = useId();
@@ -74,7 +75,7 @@ function GuessingClock() {
 
 export default function StrengthBar({ result, password, presenterMode }: StrengthBarProps) {
   const { score, label, characterAnalysis } = result;
-  const [scenario, setScenario] = useState<GuessScenario>('slow');
+  const [scenario, setScenario] = useState<GuessScenario>(defaultScenario);
   const [showTimeInfo, setShowTimeInfo] = useState(false);
   const worker = useRef<Worker | null>(null);
   useEffect(() => () => {
@@ -109,15 +110,23 @@ export default function StrengthBar({ result, password, presenterMode }: Strengt
         </div>
         <GuessingClock />
         <GuessTimeEstimate key={password} password={password} scenario={scenario} worker={worker} />
-        <div className="lab-time-controls">
-          <select className="lab-time-scenario" aria-label="سيناريو زمن التخمين"
-            value={scenario} onChange={(event) => setScenario(event.target.value as GuessScenario)}>
-            {Object.entries(guessScenarios).map(([value, { label }]) =>
-              <option key={value} value={value}>{label}</option>
-            )}
-          </select>
-          <p className="lab-time-hint">{guessScenarios[scenario].speed}</p>
-        </div>
+        <p className="lab-time-hint">بافتراض {guessScenarios[scenario].speed}</p>
+        <details className="lab-time-settings">
+          <summary>
+            إعدادات التخمين المتقدمة <Icon name="chevronDown" />
+          </summary>
+          <div className="lab-time-controls">
+            <select className="lab-time-scenario" aria-label="سيناريو زمن التخمين"
+              value={scenario} onChange={(event) => setScenario(event.target.value as GuessScenario)}>
+              {Object.entries(guessScenarios).map(([value, { label }]) =>
+                <option key={value} value={value}>{label}</option>
+              )}
+            </select>
+            <button type="button" onClick={() => setScenario(defaultScenario)}>
+              استعادة الإعداد الافتراضي
+            </button>
+          </div>
+        </details>
       </div>
       <Modal isOpen={showTimeInfo} onClose={() => setShowTimeInfo(false)}
         title="كيف نقدّر زمن التخمين؟" presenterMode={presenterMode}>
