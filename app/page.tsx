@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, type KeyboardEvent } from 'react';
+import Image from 'next/image';
 import { FICTIONAL_PASSWORD_WARNING } from '@/utils/constants';
 import PasswordMeterCompact from '@/components/PasswordMeterCompact';
 import PresenterMode from '@/components/PresenterMode';
@@ -216,6 +217,16 @@ export default function Home() {
           </div>
         </Modal>
       </div>
+      <aside className="lab-mobile-exhibit" aria-label="تجربة المختبر على الهاتف">
+        <a className="lab-mobile-exhibit-card" href="https://passwordlabar.netlify.app"
+          target="_blank" rel="noopener noreferrer">
+          <Image src="/exhibit-mobile-qr.svg" width={111} height={111} alt="" />
+          <span>جرّب المختبر على هاتفك</span>
+        </a>
+        <div className="lab-mobile-exhibit-host">
+          <Image src="/netlify-logo.svg" width={66} height={17} alt="Netlify" />
+        </div>
+      </aside>
     </div>
   );
 }
